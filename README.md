@@ -152,6 +152,69 @@ Two more sources send `identify`, with the same email hash as login (EmailHasher
 - The newsletter confirmation link sends nothing. Admin, cron and GraphQL saves send nothing.
 - An error is logged and never stops checkout or the signup.
 
+## Goals
+
+A goal is a store action that is not an order, like a newsletter signup, a contact form, a quote
+request or an account created. Magento stores have the same goals as every other Last Mile
+website. The module adds no goal code and has no goal setting: goals come from `lm.js`, which the
+module already loads ("Views come from lm.js").
+
+There are two kinds of goal:
+
+- **Page goal.** A visitor views a page, for example a CMS thank-you page at `/thank-you`. No
+  code is needed, because `lm.js` already sends every page view.
+- **Event goal.** A visitor does an action. Send a named event from a template with a
+  `data-cw-event` attribute or with `cw.track`.
+
+### Send an event with `data-cw-event`
+
+A `<form>` with `data-cw-event` sends the event on submit. Any other element sends it on click.
+Props come from `data-cw-prop-<key>` attributes. `lm.js` never reads input values.
+
+Luma, for example in your theme copy of `Magento_Newsletter::subscribe.phtml`:
+
+```html
+<form class="form subscribe" data-cw-event="newsletter_signup" action="..." method="post">
+```
+
+Hyva, for example a quote request button in your theme:
+
+```html
+<button type="button" data-cw-event="quote_request" data-cw-prop-source="product_page">Request a quote</button>
+```
+
+### Send an event with `cw.track`
+
+Use the queue form. It works before and after `lm.js` has loaded:
+
+```html
+<script>(window.cw = window.cw || []).push(['track', 'wishlist_add']);</script>
+```
+
+In a Hyva Alpine component: `@click="(window.cw = window.cw || []).push(['track', 'wishlist_add'])"`.
+
+### Rules
+
+- Event names use lowercase letters, digits and underscores, start with a letter, have 64
+  characters at most and are not `purchase`. A bad name is dropped.
+- Props must never carry personal data (emails, names, phone numbers, IDs). Such values are
+  dropped.
+- A form event counts the submit, not a successful save on the server.
+- Consent is the same as for views. With Cookie Restriction Mode on, nothing is sent before the
+  visitor allows cookies.
+- Each visitor can send 30 events per minute. Events over that limit are dropped.
+- Clear the full page cache after you change a template.
+
+### Make it a goal
+
+After the first event arrives (about 10 minutes), open the website's Last Mile settings in
+ConversionWax and find **Goals**. The event name is in the list of events seen in the last 30 days.
+Mark it as a goal, give it a label and, if you want, a value. For a page goal, choose **A visitor
+views a page** and enter the page path. A website can have up to 20 goals.
+
+Tested on 2026-11-16 with module 0.5.5 on a live store: a button click and a form submit with
+`data-cw-event` each reached the collector and showed in the list of events seen.
+
 ## Visitor identity
 
 `lm.js` owns visitor identity on the storefront. It writes the first-party cookies `_cwid` (visitor
