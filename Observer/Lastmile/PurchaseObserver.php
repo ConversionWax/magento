@@ -53,7 +53,8 @@ class PurchaseObserver implements ObserverInterface
 
         // CWTASKS-101: a headless placeOrder or a payment callback may carry neither the headers nor the
         // cookies; the ids stored on the quote by the cart's earlier events are the fallback.
-        $this->quoteIdentity->adopt($observer->getEvent()->getData('quote'));
+        // They were stored only after a consented event of this cart, so they also count as its consent.
+        $this->quoteIdentity->adopt($observer->getEvent()->getData('quote'), true);
 
         $orders = $observer->getEvent()->getOrders();
         if (!is_array($orders) || $orders === []) {

@@ -84,6 +84,21 @@ class HeadlessCheckoutStartPluginTest extends TestCase
         $this->assertSame(['claim', 'adopt', 'enqueue', 'remember'], $calls);
     }
 
+    public function testGraphqlAssignAddressSendsCheckoutStartForTheCart(): void
+    {
+        $this->quoteIdentity->method('claimCheckoutStart')->willReturn(true);
+        $this->queue->expects($this->once())->method('enqueue')->with('checkout_start');
+
+        $this->assertNull($this->plugin()->afterExecute(new \stdClass(), null, $this->quote));
+    }
+
+    public function testGraphqlAssignWithoutAQuoteSendsNothing(): void
+    {
+        $this->queue->expects($this->never())->method('enqueue');
+
+        $this->plugin()->afterExecute(new \stdClass(), null, new \stdClass());
+    }
+
     public function testRestShippingInformationSendsCheckoutStart(): void
     {
         $this->quoteIdentity->method('claimCheckoutStart')->willReturn(true);

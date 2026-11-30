@@ -16,6 +16,10 @@ use Psr\Log\LoggerInterface;
  * front end sets the first address through GraphQL (setShippingAddressesOnCart, setBillingAddressOnCart)
  * or REST (shipping-information, billing-address). Registered only in the graphql and webapi_rest areas.
  *
+ * GraphQL hooks the QuoteGraphQl Assign*AddressToCart classes, not ShippingAddressManagementInterface:
+ * every quote save with items calls that interface through the shipping assignment (ShippingProcessor), so
+ * a plugin there fired on the second addProductsToCart (found in the local 2.4.9 run).
+ *
  * One event per quote: the quote column cwax_checkout_started is claimed atomically. Luma's own REST
  * calls after its checkout page rendered are skipped through the key CheckoutStartPlugin keeps in the
  * checkout session, so a Luma checkout still sends one checkout_start.
@@ -32,7 +36,25 @@ class HeadlessCheckoutStartPlugin
     }
 
     /**
-     * ShippingAddressManagementInterface::assign and BillingAddressManagementInterface::assign.
+     * GraphQL: AssignShippingAddressToCart::execute and AssignBillingAddressToCart::execute.
+     *
+     * @param object $subject
+     * @param mixed $result
+     * @param mixed $cart
+     * @return mixed the result, unchanged
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+     */
+    public function afterExecute($subject, $result, $cart)
+    {
+        if ($cart instanceof Quote) {
+            $this->record($cart->getId());
+        }
+
+        return $result;
+    }
+
+    /**
+     * REST: BillingAddressManagementInterface::assign (billing-address, payment-information).
      *
      * @param object $subject
      * @param mixed $result

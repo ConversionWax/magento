@@ -28,15 +28,19 @@ class QuoteIdentity
     ) {
     }
 
-    /** Offers the ids stored on the quote to VisitorContext. Call it before the event is queued. */
-    public function adopt(mixed $quote): void
+    /**
+     * Offers the ids stored on the quote to VisitorContext. Call it before the event is queued. $asConsent
+     * (purchase only) lets them stand in for the lm.js consent signal under wait_for_consent.
+     */
+    public function adopt(mixed $quote, bool $asConsent = false): void
     {
         if (!$quote instanceof Quote) {
             return;
         }
         $this->visitorContext->useStored(
             $this->text($quote->getData(self::VISITOR_FIELD)),
-            $this->text($quote->getData(self::SESSION_FIELD))
+            $this->text($quote->getData(self::SESSION_FIELD)),
+            $asConsent
         );
     }
 

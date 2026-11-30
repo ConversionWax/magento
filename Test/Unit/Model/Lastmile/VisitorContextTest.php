@@ -545,6 +545,18 @@ class VisitorContextTest extends TestCase
         $this->assertNull($context->get());
     }
 
+    public function testStoredIdsCountAsConsentOnlyWhenAskedAndComplete(): void
+    {
+        $context = $this->context();
+        $this->assertFalse($context->hasStoredConsent());
+        $context->useStored(self::STORED_VISITOR_ID, self::STORED_SESSION_ID);
+        $this->assertFalse($context->hasStoredConsent(), 'add to cart, checkout and identify need the live signal');
+        $context->useStored(self::STORED_VISITOR_ID, null, true);
+        $this->assertFalse($context->hasStoredConsent(), 'a visitor without a session is not enough');
+        $context->useStored(self::STORED_VISITOR_ID, self::STORED_SESSION_ID, true);
+        $this->assertTrue($context->hasStoredConsent());
+    }
+
     public function testCurrentNeverResolves(): void
     {
         $this->jar = [];

@@ -55,12 +55,24 @@ class QuoteIdentityTest extends TestCase
 
     public function testAdoptOffersTheStoredIds(): void
     {
-        $this->visitorContext->expects($this->once())->method('useStored')->with(self::VISITOR_ID, self::SESSION_ID);
+        $this->visitorContext->expects($this->once())->method('useStored')
+            ->with(self::VISITOR_ID, self::SESSION_ID, false);
 
         $this->quoteIdentity()->adopt($this->quote([
             'cwax_visitor_id' => self::VISITOR_ID,
             'cwax_session_id' => self::SESSION_ID,
         ]));
+    }
+
+    public function testAdoptForThePurchasePassesConsent(): void
+    {
+        $this->visitorContext->expects($this->once())->method('useStored')
+            ->with(self::VISITOR_ID, self::SESSION_ID, true);
+
+        $this->quoteIdentity()->adopt($this->quote([
+            'cwax_visitor_id' => self::VISITOR_ID,
+            'cwax_session_id' => self::SESSION_ID,
+        ]), true);
     }
 
     public function testAdoptIgnoresAnythingButAQuote(): void

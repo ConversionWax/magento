@@ -254,12 +254,13 @@ No and loads `lm.js` on that front end with this install's Website ID and Integr
 - The quote keeps the ids of its first queued event and is updated when they change, so `placeOrder` or
   a payment callback without the headers joins the cart's visitor and session.
 - Under `wait_for_consent`, a valid `X-Cwax-Session-Id` counts like the lm.js `_cws` cookie (lm.js has a
-  session only after `cw.consent(true)`). Keep Magento Cookie Restriction Mode off on a headless store:
+  session only after `cw.consent(true)`). For the purchase only, the session stored on the cart counts too
+  (it is stored only after a consented event of that cart), so a `placeOrder` without the header is sent. Keep Magento Cookie Restriction Mode off on a headless store:
   Magento cannot see the front end's `user_allowed_save_cookie`, so with it on no server event is sent.
 - Areas: add to cart and purchase are global. In `graphql`: identity flush, `customer_login`, guest
   email (`sales_quote_save_after`), newsletter signup, and `checkout_start` on the first
-  `ShippingAddressManagementInterface::assign` or `BillingAddressManagementInterface::assign` of a
-  quote. In `webapi_rest`: also `customer_login` and `checkout_start` on `saveAddressInformation` or a
+  `AssignShippingAddressToCart` or `AssignBillingAddressToCart` (QuoteGraphQl) of a quote. Not
+  `ShippingAddressManagementInterface`: every quote save with items calls it. In `webapi_rest`: also `customer_login` and `checkout_start` on `saveAddressInformation` or a
   billing address `assign`. `checkout_start` is claimed once per quote (`cwax_checkout_started`); a Luma
   checkout that rendered the checkout page sends no second one.
 - No server page or product views in any mode: the browser sends them.

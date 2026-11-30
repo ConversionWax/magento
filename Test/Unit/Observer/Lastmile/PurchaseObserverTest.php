@@ -302,7 +302,7 @@ class PurchaseObserverTest extends TestCase
         $quote = new \stdClass();
         $calls = [];
         $quoteIdentity = $this->createMock(QuoteIdentity::class);
-        $quoteIdentity->expects($this->once())->method('adopt')->with($quote)
+        $quoteIdentity->expects($this->once())->method('adopt')->with($quote, true)
             ->willReturnCallback(static function () use (&$calls): void {
                 $calls[] = 'adopt';
             });

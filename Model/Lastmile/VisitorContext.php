@@ -59,6 +59,8 @@ class VisitorContext
     private ?string $persisted = null;
     /** @var array{visitorId:string, sessionId:?string}|null ids stored on the quote, the last fallback */
     private ?array $stored = null;
+    /** true when the stored ids may stand in for the lm.js consent signal (the purchase of the cart) */
+    private bool $storedConsent = false;
     /** false when the visitor id came from a header or the quote: `_cwid` is then not written */
     private bool $writeVisitorCookie = true;
 
@@ -77,7 +79,7 @@ class VisitorContext
      * cookie has them, so a placeOrder or a payment callback without either still joins the visitor and
      * session of the cart. Call it before get(); after get() resolved an identity it changes nothing.
      */
-    public function useStored(?string $visitorId, ?string $sessionId): void
+    public function useStored(?string $visitorId, ?string $sessionId, bool $asConsent = false): void
     {
         if ($this->context !== null || !$this->isUuid((string) $visitorId)) {
             return;
@@ -86,8 +88,21 @@ class VisitorContext
             'visitorId' => (string) $visitorId,
             'sessionId' => $this->isUuid((string) $sessionId) ? (string) $sessionId : null,
         ];
+        $this->storedConsent = $asConsent && $this->stored['sessionId'] !== null;
         // An earlier get() without these ids may have given up; let the next one try again.
         $this->unresolved = false;
+    }
+
+    /**
+     * True when the quote offered a visitor and a session as consent (useStored() with $asConsent). Only the
+     * purchase of a cart does that: QuoteIdentity stores the ids only after an event of the cart was queued
+     * with consent, so under wait_for_consent they stand in for the lm.js signal on a placeOrder or payment
+     * callback without the cookie or header. Other events keep needing the live signal, so a visitor who
+     * withdrew consent sends no new add to cart or checkout.
+     */
+    public function hasStoredConsent(): bool
+    {
+        return $this->storedConsent;
     }
 
     /**

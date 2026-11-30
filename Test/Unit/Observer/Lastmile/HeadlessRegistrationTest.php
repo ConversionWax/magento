@@ -92,8 +92,8 @@ class HeadlessRegistrationTest extends TestCase
     public static function checkoutStartHooks(): array
     {
         return [
-            'GraphQL setShippingAddressesOnCart' => ['etc/graphql/di.xml', 'Magento\Quote\Model\ShippingAddressManagementInterface'],
-            'GraphQL setBillingAddressOnCart' => ['etc/graphql/di.xml', 'Magento\Quote\Api\BillingAddressManagementInterface'],
+            'GraphQL setShippingAddressesOnCart' => ['etc/graphql/di.xml', 'Magento\QuoteGraphQl\Model\Cart\AssignShippingAddressToCart'],
+            'GraphQL setBillingAddressOnCart' => ['etc/graphql/di.xml', 'Magento\QuoteGraphQl\Model\Cart\AssignBillingAddressToCart'],
             'REST shipping-information' => ['etc/webapi_rest/di.xml', 'Magento\Checkout\Api\ShippingInformationManagementInterface'],
             'REST billing-address' => ['etc/webapi_rest/di.xml', 'Magento\Quote\Api\BillingAddressManagementInterface'],
         ];
@@ -103,6 +103,15 @@ class HeadlessRegistrationTest extends TestCase
     public function testHeadlessCheckoutStartIsHooked(string $file, string $type): void
     {
         $this->assertContains(self::PLUGIN, $this->plugins($file, $type));
+    }
+
+    public function testShippingAddressManagementIsNeverHooked(): void
+    {
+        // Every quote save with items calls ShippingAddressManagementInterface::assign (ShippingProcessor), so a
+        // plugin there sends checkout_start on the second add to cart (local 2.4.9 run, CWTASKS-101).
+        foreach (['etc/graphql/di.xml', 'etc/webapi_rest/di.xml'] as $file) {
+            $this->assertSame([], $this->plugins($file, 'Magento\Quote\Model\ShippingAddressManagementInterface'), $file);
+        }
     }
 
     public function testTheHeadlessCheckoutPluginIsNeverGlobal(): void
