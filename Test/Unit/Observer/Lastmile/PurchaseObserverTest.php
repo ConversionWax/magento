@@ -6,6 +6,7 @@ namespace Cwax\Banner\Test\Unit\Observer\Lastmile;
 
 use Cwax\Banner\Model\Lastmile\EmailHasher;
 use Cwax\Banner\Model\Lastmile\EventQueue;
+use Cwax\Banner\Model\Lastmile\QuoteIdentity;
 use Cwax\Banner\Observer\Lastmile\PurchaseObserver;
 use Magento\Framework\App\State;
 use Magento\Framework\Event;
@@ -284,9 +285,53 @@ class PurchaseObserverTest extends TestCase
         $event->method('getOrder')->willReturn($order);
         $observer = new Observer(['event' => $event]);
 
-        (new PurchaseObserver($queue, $state, $hasher, $this->createMock(LoggerInterface::class)))
-            ->execute($observer);
+        (new PurchaseObserver(
+            $queue,
+            $state,
+            $hasher,
+            $this->createMock(LoggerInterface::class),
+            $this->createStub(QuoteIdentity::class)
+        ))->execute($observer);
 
         return $captured;
+    }
+
+    /** CWTASKS-101: placeOrder or a payment callback without headers uses the ids stored on the quote. */
+    public function testTheQuoteIdentityIsAdoptedBeforeThePurchaseIsQueued(): void
+    {
+        $quote = new \stdClass();
+        $calls = [];
+        $quoteIdentity = $this->createMock(QuoteIdentity::class);
+        $quoteIdentity->expects($this->once())->method('adopt')->with($quote)
+            ->willReturnCallback(static function () use (&$calls): void {
+                $calls[] = 'adopt';
+            });
+        $queue = $this->createMock(EventQueue::class);
+        $queue->expects($this->once())->method('enqueue')
+            ->willReturnCallback(static function () use (&$calls): bool {
+                $calls[] = 'enqueue';
+                return true;
+            });
+        $state = $this->createMock(State::class);
+        $state->method('getAreaCode')->willReturn('graphql');
+        $order = $this->getMockBuilder(\stdClass::class)
+            ->addMethods([
+                'getIncrementId', 'getGrandTotal', 'getOrderCurrencyCode', 'getCustomerId', 'getSubtotal',
+                'getDiscountAmount', 'getTaxAmount', 'getShippingAmount',
+            ])
+            ->getMock();
+        $order->method('getIncrementId')->willReturn('000000042');
+        $order->method('getGrandTotal')->willReturn(10.0);
+        $order->method('getOrderCurrencyCode')->willReturn('usd');
+
+        (new PurchaseObserver(
+            $queue,
+            $state,
+            $this->createStub(EmailHasher::class),
+            $this->createMock(LoggerInterface::class),
+            $quoteIdentity
+        ))->execute(new Observer(['event' => new Event(['order' => $order, 'quote' => $quote])]));
+
+        $this->assertSame(['adopt', 'enqueue'], $calls);
     }
 }

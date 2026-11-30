@@ -7,6 +7,7 @@ namespace Cwax\Banner\Model\Consent;
 use Cwax\Banner\Api\ConsentResolverInterface;
 use Cwax\Banner\Api\Data\ConsentDecisionInterface;
 use Cwax\Banner\Api\StoreConfigProviderInterface;
+use Cwax\Banner\Model\Lastmile\HeaderIdentity;
 use Magento\Framework\Stdlib\CookieManagerInterface;
 
 class SnippetIdentityConsentResolver implements ConsentResolverInterface
@@ -28,7 +29,8 @@ class SnippetIdentityConsentResolver implements ConsentResolverInterface
 
     public function __construct(
         private readonly StoreConfigProviderInterface $storeConfigProvider,
-        private readonly CookieManagerInterface $cookieManager
+        private readonly CookieManagerInterface $cookieManager,
+        private readonly HeaderIdentity $headerIdentity
     ) {
     }
 
@@ -42,7 +44,10 @@ class SnippetIdentityConsentResolver implements ConsentResolverInterface
         }
 
         $raw = (string) $this->cookieManager->getCookie(self::BROWSER_SESSION_COOKIE);
-        $granted = $this->isSnippetSession($raw);
+        // CWTASKS-101: a headless front end sends lm.js's session id as X-Cwax-Session-Id, because its
+        // _cws lives on the front end host. lm.js has a session only after cw.consent(true), so the header
+        // is the same signal as the cookie.
+        $granted = $this->isSnippetSession($raw) || $this->headerIdentity->sessionId() !== null;
 
         return new ConsentDecision(
             [

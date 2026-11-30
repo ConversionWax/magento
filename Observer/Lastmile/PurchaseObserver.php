@@ -6,6 +6,7 @@ namespace Cwax\Banner\Observer\Lastmile;
 
 use Cwax\Banner\Model\Lastmile\EmailHasher;
 use Cwax\Banner\Model\Lastmile\EventQueue;
+use Cwax\Banner\Model\Lastmile\QuoteIdentity;
 use Magento\Framework\App\State;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
@@ -20,7 +21,8 @@ class PurchaseObserver implements ObserverInterface
         private readonly EventQueue $eventQueue,
         private readonly State $appState,
         private readonly EmailHasher $emailHasher,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $logger,
+        private readonly QuoteIdentity $quoteIdentity
     ) {
     }
 
@@ -48,6 +50,10 @@ class PurchaseObserver implements ObserverInterface
         if (!in_array($area, ['frontend', 'webapi_rest', 'graphql'], true)) {
             return;
         }
+
+        // CWTASKS-101: a headless placeOrder or a payment callback may carry neither the headers nor the
+        // cookies; the ids stored on the quote by the cart's earlier events are the fallback.
+        $this->quoteIdentity->adopt($observer->getEvent()->getData('quote'));
 
         $orders = $observer->getEvent()->getOrders();
         if (!is_array($orders) || $orders === []) {

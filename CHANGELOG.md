@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased (CWTASKS-101, headless storefronts)
+
+- New: server commerce events read the visitor and session ids from the `X-Cwax-Visitor-Id` and
+  `X-Cwax-Session-Id` request headers first, then the `_cwid` / `_cws` cookies, then the ids stored on
+  the quote, then a Magento mint. A value that is not a UUID is ignored. Ids from a header or the quote
+  are never written back as cookies. Under `wait_for_consent` a valid session header counts like the
+  lm.js `_cws` cookie.
+- New: quote columns `cwax_visitor_id`, `cwax_session_id` and `cwax_checkout_started`
+  (`etc/db_schema.xml`, needs `setup:upgrade`). The cart keeps the ids of its first queued event, so
+  `placeOrder` or a payment callback without headers or cookies joins the same visitor and session.
+- New: `checkout_start` for a headless checkout, once per quote: the first GraphQL
+  `setShippingAddressesOnCart` / `setBillingAddressOnCart`, or REST `shipping-information` /
+  `billing-address`. Luma's REST calls after its checkout page send nothing more.
+- New: `identify` on GraphQL `generateCustomerToken` and REST customer token (`customer_login` in the
+  graphql and webapi_rest areas), on GraphQL `setGuestEmailOnCart` and `subscribeEmailToNewsletter`.
+  The identity flush also runs in the graphql area.
+- Fix: before this change a cross-host GraphQL add to cart or `placeOrder` minted a new visitor and
+  session on every request (the cookies never reached Magento and were never written back), so server
+  events never joined the browser views.
+
 ## 0.6.3
 
 - New (CWTASKS-254): a category page queues the lm.js context `category` (id), `categoryName` and

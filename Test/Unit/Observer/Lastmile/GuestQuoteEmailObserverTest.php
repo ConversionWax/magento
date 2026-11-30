@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cwax\Banner\Test\Unit\Observer\Lastmile;
 
 use Cwax\Banner\Model\Lastmile\IdentifyRecorder;
+use Cwax\Banner\Model\Lastmile\QuoteIdentity;
 use Cwax\Banner\Observer\Lastmile\GuestQuoteEmailObserver;
 use Magento\Framework\Event;
 use Magento\Framework\Event\Observer;
@@ -27,9 +28,13 @@ class GuestQuoteEmailObserverTest extends TestCase
         return $quote;
     }
 
-    private function dispatch(IdentifyRecorder $recorder, mixed $quote): void
+    private function dispatch(IdentifyRecorder $recorder, mixed $quote, ?QuoteIdentity $quoteIdentity = null): void
     {
-        (new GuestQuoteEmailObserver($recorder, $this->createStub(LoggerInterface::class)))
+        (new GuestQuoteEmailObserver(
+            $recorder,
+            $this->createStub(LoggerInterface::class),
+            $quoteIdentity ?? $this->createStub(QuoteIdentity::class)
+        ))
             ->execute(new Observer(['event' => new Event(['quote' => $quote])]));
     }
 
@@ -83,5 +88,15 @@ class GuestQuoteEmailObserverTest extends TestCase
 
         $this->dispatch($recorder, $this->quote(null, 'guest@example.com', true));
         $this->addToAssertionCount(1);
+    }
+
+    /** CWTASKS-101: setGuestEmailOnCart without the headers joins the visitor stored on the cart. */
+    public function testTheCartIdentityIsAdoptedBeforeTheIdentify(): void
+    {
+        $quote = $this->quote(null, 'guest@example.com', true);
+        $quoteIdentity = $this->createMock(QuoteIdentity::class);
+        $quoteIdentity->expects($this->once())->method('adopt')->with($quote);
+
+        $this->dispatch($this->createStub(IdentifyRecorder::class), $quote, $quoteIdentity);
     }
 }

@@ -6,4 +6,14 @@
         <plugin name="cwax_lastmile_guest_payment_email"
                 type="Cwax\Banner\Plugin\Lastmile\GuestPaymentEmailPlugin"/>
     </type>
+    <!-- CWTASKS-101: checkout_start of a headless REST checkout. Luma's REST calls after its checkout page
+         are skipped by the plugin (checkout session key of CheckoutStartPlugin). -->
+    <type name="Magento\Checkout\Api\ShippingInformationManagementInterface">
+        <plugin name="cwax_lastmile_headless_checkout_start"
+                type="Cwax\Banner\Plugin\Lastmile\HeadlessCheckoutStartPlugin"/>
+    </type>
+    <type name="Magento\Quote\Api\BillingAddressManagementInterface">
+        <plugin name="cwax_lastmile_headless_checkout_start"
+                type="Cwax\Banner\Plugin\Lastmile\HeadlessCheckoutStartPlugin"/>
+    </type>
 </config>

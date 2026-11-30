@@ -7,6 +7,8 @@ namespace Cwax\Banner\Test\Unit\Model\Consent;
 use Cwax\Banner\Api\Data\ConsentDecisionInterface;
 use Cwax\Banner\Api\StoreConfigProviderInterface;
 use Cwax\Banner\Model\Consent\SnippetIdentityConsentResolver;
+use Cwax\Banner\Model\Lastmile\HeaderIdentity;
+use Magento\Framework\App\Request\Http;
 use Magento\Framework\Stdlib\CookieManagerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -27,6 +29,9 @@ class SnippetIdentityConsentResolverTest extends TestCase
     /** @var CookieManagerInterface&MockObject */
     private CookieManagerInterface $cookieManager;
 
+    /** @var array<string, string> request headers the resolver sees */
+    private array $requestHeaders = [];
+
     protected function setUp(): void
     {
         $this->storeConfigProvider = $this->createMock(StoreConfigProviderInterface::class);
@@ -35,7 +40,16 @@ class SnippetIdentityConsentResolverTest extends TestCase
 
     private function makeResolver(): SnippetIdentityConsentResolver
     {
-        return new SnippetIdentityConsentResolver($this->storeConfigProvider, $this->cookieManager);
+        $request = $this->createStub(Http::class);
+        $request->method('getHeader')->willReturnCallback(
+            fn (string $name): string|false => $this->requestHeaders[$name] ?? false
+        );
+
+        return new SnippetIdentityConsentResolver(
+            $this->storeConfigProvider,
+            $this->cookieManager,
+            new HeaderIdentity($request)
+        );
     }
 
     /**
@@ -222,5 +236,40 @@ class SnippetIdentityConsentResolverTest extends TestCase
 
         $this->assertFalse($decision->isStorageGranted());
         $this->assertSame(['no_snippet_consent_signal'], $decision->getDenialReasons());
+    }
+
+    /** CWTASKS-101: a headless front end sends lm.js's session id, the same signal as its _cws cookie. */
+    public function testWaitForConsentSessionHeaderGrants(): void
+    {
+        $this->storeConfigProvider->method('getConsentMode')
+            ->willReturn(StoreConfigProviderInterface::CONSENT_MODE_WAIT_FOR_CONSENT);
+        $this->cookieManager->method('getCookie')->willReturn(null);
+        $this->requestHeaders = [HeaderIdentity::SESSION_HEADER => '66666666-7777-4888-8999-aaaaaaaaaaaa'];
+
+        $decision = $this->makeResolver()->resolve(self::STORE_ID);
+
+        $this->assertTrue($decision->isStorageGranted());
+        $this->assertTrue($decision->isMeasurementGranted());
+    }
+
+    public function testWaitForConsentBadSessionHeaderDenies(): void
+    {
+        $this->storeConfigProvider->method('getConsentMode')
+            ->willReturn(StoreConfigProviderInterface::CONSENT_MODE_WAIT_FOR_CONSENT);
+        $this->cookieManager->method('getCookie')->willReturn(null);
+        $this->requestHeaders = [HeaderIdentity::SESSION_HEADER => 'granted'];
+
+        $this->assertFalse($this->makeResolver()->resolve(self::STORE_ID)->isStorageGranted());
+    }
+
+    public function testAVisitorHeaderAloneIsNotConsent(): void
+    {
+        // _cwid persists 400 days, so like the cookie it proves nothing about this browser session.
+        $this->storeConfigProvider->method('getConsentMode')
+            ->willReturn(StoreConfigProviderInterface::CONSENT_MODE_WAIT_FOR_CONSENT);
+        $this->cookieManager->method('getCookie')->willReturn(null);
+        $this->requestHeaders = [HeaderIdentity::VISITOR_HEADER => '11111111-2222-4333-8444-555555555555'];
+
+        $this->assertFalse($this->makeResolver()->resolve(self::STORE_ID)->isStorageGranted());
     }
 }

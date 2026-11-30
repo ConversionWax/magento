@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- CWTASKS-101: a headless checkout never renders the checkout page; its first address is the start.
+         setShippingAddressesOnCart and setBillingAddressOnCart call these two services. -->
+    <type name="Magento\Quote\Model\ShippingAddressManagementInterface">
+        <plugin name="cwax_lastmile_headless_checkout_start"
+                type="Cwax\Banner\Plugin\Lastmile\HeadlessCheckoutStartPlugin"/>
+    </type>
+    <type name="Magento\Quote\Api\BillingAddressManagementInterface">
+        <plugin name="cwax_lastmile_headless_checkout_start"
+                type="Cwax\Banner\Plugin\Lastmile\HeadlessCheckoutStartPlugin"/>
+    </type>
+</config>

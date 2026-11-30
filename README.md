@@ -39,9 +39,10 @@ not a replay buffer.
 | `lm.js` in the browser, every page | `page_view` | path, referrer, device (snippet provenance) |
 | `lm.js` on a product page | `product_view` | SKU from `cw.push(['context', ...])` |
 | `sales_quote_product_add_after` | `add_to_cart` | SKU, including REST and GraphQL quote mutation |
-| Checkout controller predispatch | `checkout_start` | path |
+| Checkout page render (after the controller) | `checkout_start` | path |
+| First address of a headless checkout (GraphQL or REST, see "Headless storefronts") | `checkout_start` | once per quote |
 | `checkout_submit_all_after` | `purchase` | increment ID, grand total, currency, customer, first SKU |
-| `customer_login` | `identify` | customer ID, SHA-256 email hash |
+| `customer_login` (storefront login, GraphQL `generateCustomerToken`, REST customer token) | `identify` | customer ID, SHA-256 email hash |
 | `customer_register_success` | `identify` | customer ID, SHA-256 email hash |
 | `sales_order_creditmemo_refund`, then the first save of that credit memo | `refund` | increment ID, credit memo ID, `refundAmount`, `netSalesAmount`, currency |
 | `order_cancel_after` | `cancel` | increment ID, `cancelledAt`, `netSalesAmount`, currency |
@@ -237,6 +238,32 @@ registration or order POST, a REST order call, the checkout page), never on a ca
 
 The module has no private-content section, no `_cwms` cookie and no visitor-sync script any more.
 
+## Headless storefronts
+
+A store with its own front end (PWA Studio, Next.js) sets **Load Last Mile on Magento storefront** to
+No and loads `lm.js` on that front end with this install's Website ID and Integration ID. Full guide:
+`docs/install-magento-headless.md` in the conversionwax_lastmile repo.
+
+- The `_cwid` and `_cws` cookies of the front end never reach the Magento API host. The front end sends
+  the ids on every GraphQL and REST call as `X-Cwax-Visitor-Id` and `X-Cwax-Session-Id`
+  (`lastMileHeaders()` in `@conversionwax/lastmile`). The store's CORS setup must allow both headers;
+  the module does not change CORS.
+- Identity order for a server event: the headers, the cookies, the ids stored on the quote
+  (`cwax_visitor_id`, `cwax_session_id`), a Magento mint. A header value that is not a UUID is ignored.
+  Ids from a header or the quote are never written as cookies.
+- The quote keeps the ids of its first queued event and is updated when they change, so `placeOrder` or
+  a payment callback without the headers joins the cart's visitor and session.
+- Under `wait_for_consent`, a valid `X-Cwax-Session-Id` counts like the lm.js `_cws` cookie (lm.js has a
+  session only after `cw.consent(true)`). Keep Magento Cookie Restriction Mode off on a headless store:
+  Magento cannot see the front end's `user_allowed_save_cookie`, so with it on no server event is sent.
+- Areas: add to cart and purchase are global. In `graphql`: identity flush, `customer_login`, guest
+  email (`sales_quote_save_after`), newsletter signup, and `checkout_start` on the first
+  `ShippingAddressManagementInterface::assign` or `BillingAddressManagementInterface::assign` of a
+  quote. In `webapi_rest`: also `customer_login` and `checkout_start` on `saveAddressInformation` or a
+  billing address `assign`. `checkout_start` is claimed once per quote (`cwax_checkout_started`); a Luma
+  checkout that rendered the checkout page sends no second one.
+- No server page or product views in any mode: the browser sends them.
+
 ## Install or upgrade
 
 Install this package in `app/code/Cwax/Banner` or through Composer, then run:
@@ -246,6 +273,9 @@ bin/magento module:enable Cwax_Banner
 bin/magento setup:upgrade
 bin/magento cache:flush
 ```
+
+`setup:upgrade` also adds the quote columns `cwax_visitor_id`, `cwax_session_id` and
+`cwax_checkout_started` (headless storefronts).
 
 The package requires PHP 8.1 or later and Magento 2.4.
 

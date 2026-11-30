@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cwax\Banner\Observer\Lastmile;
 
 use Cwax\Banner\Model\Lastmile\EventQueue;
+use Cwax\Banner\Model\Lastmile\QuoteIdentity;
 use Cwax\Banner\Model\Lastmile\StoreUrl;
 use Magento\Framework\App\State;
 use Magento\Framework\Event\Observer;
@@ -17,7 +18,8 @@ class AddToCartObserver implements ObserverInterface
         private readonly EventQueue $eventQueue,
         private readonly State $appState,
         private readonly LoggerInterface $logger,
-        private readonly StoreUrl $storeUrl
+        private readonly StoreUrl $storeUrl,
+        private readonly QuoteIdentity $quoteIdentity
     ) {
     }
 
@@ -81,6 +83,12 @@ class AddToCartObserver implements ObserverInterface
             $attributes['path'] = $page;
         }
 
-        $this->eventQueue->enqueue('add_to_cart', $attributes);
+        // CWTASKS-101: the cart keeps the visitor and session of its first event, so a placeOrder or a
+        // payment callback without the headless headers joins them. The caller saves the quote after this.
+        $quote = method_exists($item, 'getQuote') ? $item->getQuote() : null;
+        $this->quoteIdentity->adopt($quote);
+        if ($this->eventQueue->enqueue('add_to_cart', $attributes)) {
+            $this->quoteIdentity->remember($quote);
+        }
     }
 }

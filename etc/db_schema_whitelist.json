@@ -1,0 +1,9 @@
+{
+    "quote": {
+        "column": {
+            "cwax_visitor_id": true,
+            "cwax_session_id": true,
+            "cwax_checkout_started": true
+        }
+    }
+}

@@ -12,7 +12,7 @@ use Magento\Framework\View\Result\Page;
 
 class CheckoutStartPlugin
 {
-    private const CHECKOUT_START_FIRED_KEY = 'cwax_lastmile_checkout_start_fired';
+    public const CHECKOUT_START_FIRED_KEY = 'cwax_lastmile_checkout_start_fired';
 
     public function __construct(
         private readonly EventQueue $eventQueue,
