@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (CWTASKS-101, headless storefronts)
+## 0.7.0 (2026-12-01)
 
 - New: server commerce events read the visitor and session ids from the `X-Cwax-Visitor-Id` and
   `X-Cwax-Session-Id` request headers first, then the `_cwid` / `_cws` cookies, then the ids stored on

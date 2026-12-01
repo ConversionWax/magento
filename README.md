@@ -240,7 +240,7 @@ The module has no private-content section, no `_cwms` cookie and no visitor-sync
 
 ## Headless storefronts
 
-A store with its own front end (PWA Studio, Next.js) sets **Load Last Mile on Magento storefront** to
+Since 0.7.0. A store with its own front end (PWA Studio, Next.js) sets **Load Last Mile on Magento storefront** to
 No and loads `lm.js` on that front end with this install's Website ID and Integration ID. Full guide:
 `docs/install-magento-headless.md` in the conversionwax_lastmile repo.
 
