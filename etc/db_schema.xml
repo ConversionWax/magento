@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <!-- CWTASKS-101: the Last Mile identity of a cart, for events sent by requests without a header or a
+         cookie (headless placeOrder, payment callbacks), and the one checkout_start of a headless checkout. -->
+    <table name="quote">
+        <column xsi:type="varchar" name="cwax_visitor_id" nullable="true" length="36"
+                comment="ConversionWax Last Mile visitor id"/>
+        <column xsi:type="varchar" name="cwax_session_id" nullable="true" length="36"
+                comment="ConversionWax Last Mile session id"/>
+        <column xsi:type="smallint" name="cwax_checkout_started" unsigned="true" nullable="false"
+                default="0" comment="ConversionWax Last Mile checkout_start sent for this quote"/>
+    </table>
+</schema>

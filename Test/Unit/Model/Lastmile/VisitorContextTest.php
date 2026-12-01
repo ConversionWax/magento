@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cwax\Banner\Test\Unit\Model\Lastmile;
 
+use Cwax\Banner\Model\Lastmile\HeaderIdentity;
 use Cwax\Banner\Model\Lastmile\VisitorContext;
 use Laminas\Http\Header\GenericHeader;
 use Laminas\Http\Headers;
@@ -38,12 +39,14 @@ class VisitorContextTest extends TestCase
      *
      * @param string|null $cacheControl the response's Cache-Control, or null for no header yet
      * @param array<string, string> $server
+     * @param array<string, string> $requestHeaders request headers (X-Cwax-Visitor-Id, X-Cwax-Session-Id)
      */
     private function context(
         ?string $cacheControl = null,
         string $method = 'POST',
         string $uri = 'https://shop.test/checkout/cart/add/',
-        array $server = []
+        array $server = [],
+        array $requestHeaders = []
     ): VisitorContext {
         $manager = $this->createStub(CookieManagerInterface::class);
         $manager->method('getCookie')->willReturnCallback(fn (string $n) => $this->jar[$n] ?? null);
@@ -64,6 +67,10 @@ class VisitorContextTest extends TestCase
         $request->method('getServer')->willReturnCallback(
             static fn (string $key): ?string => $server[$key] ?? null
         );
+        $request->method('getHeader')->willReturnCallback(
+            static fn (string $name): string|false => $requestHeaders[$name] ?? false
+        );
+        $headerIdentity = new HeaderIdentity($request);
         $headers = new Headers();
         if ($cacheControl !== null) {
             $headers->addHeader(new GenericHeader('Cache-Control', $cacheControl));
@@ -81,7 +88,14 @@ class VisitorContextTest extends TestCase
             }
         );
 
-        return new VisitorContext($manager, $factory, $request, $response, $this->createStub(LoggerInterface::class));
+        return new VisitorContext(
+            $manager,
+            $factory,
+            $request,
+            $response,
+            $this->createStub(LoggerInterface::class),
+            $headerIdentity
+        );
     }
 
     /** @param array<string, mixed> $session */
@@ -395,5 +409,161 @@ class VisitorContextTest extends TestCase
             ->get();
 
         $this->assertSame('/rest/default/V1/guest-carts/-/payment-information', $context['entryUrl']);
+    }
+
+    // CWTASKS-101: headless stores send lm.js's ids as headers, and the quote keeps them for later requests.
+
+    private const HEADER_VISITOR_ID = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+    private const HEADER_SESSION_ID = 'bbbbbbbb-cccc-4ddd-8eee-ffffffffffff';
+    private const STORED_VISITOR_ID = 'cccccccc-dddd-4eee-8fff-000000000000';
+    private const STORED_SESSION_ID = 'dddddddd-eeee-4fff-8000-111111111111';
+
+    /** @return array<string, string> */
+    private function idHeaders(): array
+    {
+        return [
+            HeaderIdentity::VISITOR_HEADER => self::HEADER_VISITOR_ID,
+            HeaderIdentity::SESSION_HEADER => self::HEADER_SESSION_ID,
+        ];
+    }
+
+    public function testHeaderIdsWinAndAreNeverWrittenAsCookies(): void
+    {
+        $this->jar = [];
+        $context = $this->context(requestHeaders: $this->idHeaders());
+
+        $identity = $context->get();
+        $context->flush();
+
+        $this->assertSame(self::HEADER_VISITOR_ID, $identity['visitorId']);
+        $this->assertSame(self::HEADER_SESSION_ID, $identity['sessionId']);
+        $this->assertFalse($identity['isNew'], 'lm.js started this session on the front end');
+        $this->assertSame([], $this->setCookies, 'the ids belong to the front end host');
+    }
+
+    public function testHeaderIdsWinOverCookiesOnTheMagentoHost(): void
+    {
+        $this->jar['_cws'] = $this->lmSession();
+        $identity = $this->context(requestHeaders: $this->idHeaders())->get();
+
+        $this->assertSame(self::HEADER_VISITOR_ID, $identity['visitorId']);
+        $this->assertSame(self::HEADER_SESSION_ID, $identity['sessionId']);
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function badHeaderValues(): array
+    {
+        return [
+            'not a uuid' => ['visitor-1'],
+            'uuid with junk' => [self::HEADER_VISITOR_ID . 'x'],
+            'empty' => [''],
+            'two values' => [self::HEADER_VISITOR_ID . ', ' . self::HEADER_SESSION_ID],
+        ];
+    }
+
+    #[DataProvider('badHeaderValues')]
+    public function testABadHeaderIsIgnoredAndTheCookieIsUsed(string $value): void
+    {
+        $this->jar['_cws'] = $this->lmSession();
+        $identity = $this->context(requestHeaders: [
+            HeaderIdentity::VISITOR_HEADER => $value,
+            HeaderIdentity::SESSION_HEADER => $value,
+        ])->get();
+
+        $this->assertSame(self::VISITOR_ID, $identity['visitorId']);
+        $this->assertSame(self::LM_SESSION_ID, $identity['sessionId']);
+    }
+
+    public function testStoredQuoteIdsAreUsedWhenNoHeaderOrCookieExists(): void
+    {
+        $this->jar = [];
+        $context = $this->context();
+        $context->useStored(self::STORED_VISITOR_ID, self::STORED_SESSION_ID);
+
+        $identity = $context->get();
+        $context->flush();
+
+        $this->assertSame(self::STORED_VISITOR_ID, $identity['visitorId']);
+        $this->assertSame(self::STORED_SESSION_ID, $identity['sessionId']);
+        $this->assertFalse($identity['isNew']);
+        $this->assertSame([], $this->setCookies);
+    }
+
+    public function testStoredIdsAreUsedEvenOnARequestThatCouldNotMint(): void
+    {
+        // A cacheable GET could never mint, but ids stored on the quote need no cookie to persist.
+        $this->jar = [];
+        $context = $this->context('public, max-age=600', 'GET');
+        $this->assertNull($context->get());
+
+        $context->useStored(self::STORED_VISITOR_ID, self::STORED_SESSION_ID);
+        $this->assertSame(self::STORED_VISITOR_ID, $context->get()['visitorId']);
+    }
+
+    public function testTheCookieWinsOverStoredIds(): void
+    {
+        $this->jar['_cws'] = $this->lmSession();
+        $context = $this->context();
+        $context->useStored(self::STORED_VISITOR_ID, self::STORED_SESSION_ID);
+
+        $identity = $context->get();
+
+        $this->assertSame(self::VISITOR_ID, $identity['visitorId']);
+        $this->assertSame(self::LM_SESSION_ID, $identity['sessionId']);
+    }
+
+    public function testAStoredSessionOfAnotherVisitorIsNotAdopted(): void
+    {
+        // The header visitor differs from the cart's stored visitor: its session is not this visitor's.
+        $this->jar = [];
+        $context = $this->context(requestHeaders: [HeaderIdentity::VISITOR_HEADER => self::HEADER_VISITOR_ID]);
+        $context->useStored(self::STORED_VISITOR_ID, self::STORED_SESSION_ID);
+
+        $identity = $context->get();
+
+        $this->assertSame(self::HEADER_VISITOR_ID, $identity['visitorId']);
+        $this->assertNotSame(self::STORED_SESSION_ID, $identity['sessionId']);
+        $this->assertTrue($identity['isNew'], 'a POST may mint the missing session');
+    }
+
+    public function testStoredIdsAreIgnoredAfterIdentityWasResolved(): void
+    {
+        $this->jar['_cws'] = $this->lmSession();
+        $context = $this->context();
+        $context->get();
+        $context->useStored(self::STORED_VISITOR_ID, self::STORED_SESSION_ID);
+
+        $this->assertSame(self::VISITOR_ID, $context->get()['visitorId']);
+    }
+
+    public function testInvalidStoredIdsAreIgnored(): void
+    {
+        $this->jar = [];
+        $context = $this->context('public, max-age=600', 'GET');
+        $context->useStored('not-a-uuid', self::STORED_SESSION_ID);
+
+        $this->assertNull($context->get());
+    }
+
+    public function testStoredIdsCountAsConsentOnlyWhenAskedAndComplete(): void
+    {
+        $context = $this->context();
+        $this->assertFalse($context->hasStoredConsent());
+        $context->useStored(self::STORED_VISITOR_ID, self::STORED_SESSION_ID);
+        $this->assertFalse($context->hasStoredConsent(), 'add to cart, checkout and identify need the live signal');
+        $context->useStored(self::STORED_VISITOR_ID, null, true);
+        $this->assertFalse($context->hasStoredConsent(), 'a visitor without a session is not enough');
+        $context->useStored(self::STORED_VISITOR_ID, self::STORED_SESSION_ID, true);
+        $this->assertTrue($context->hasStoredConsent());
+    }
+
+    public function testCurrentNeverResolves(): void
+    {
+        $this->jar = [];
+        $context = $this->context();
+
+        $this->assertNull($context->current());
+        $identity = $context->get();
+        $this->assertSame($identity, $context->current());
     }
 }

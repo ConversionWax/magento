@@ -19,6 +19,10 @@ use Psr\Log\LoggerInterface;
  * happens when lm.js is blocked or another front end runs it, and only on a response that is KNOWN to be
  * uncacheable. A Magento-minted `_cws` carries the "mg" key, so the module keeps that session alive itself
  * and never rewrites a session lm.js owns.
+ *
+ * Order of sources (CWTASKS-101, headless stores): the X-Cwax-Visitor-Id / X-Cwax-Session-Id headers, then
+ * the cookies, then the ids stored on the quote (useStored()), then a mint. Ids from a header or the quote
+ * are never written back as cookies: they belong to another host or to an earlier request.
  */
 class VisitorContext
 {
@@ -53,14 +57,63 @@ class VisitorContext
     private ?array $serverSession = null;
     /** @var string|null what the last persist() wrote, so a repeat flush() sends no duplicate Set-Cookie */
     private ?string $persisted = null;
+    /** @var array{visitorId:string, sessionId:?string}|null ids stored on the quote, the last fallback */
+    private ?array $stored = null;
+    /** true when the stored ids may stand in for the lm.js consent signal (the purchase of the cart) */
+    private bool $storedConsent = false;
+    /** false when the visitor id came from a header or the quote: `_cwid` is then not written */
+    private bool $writeVisitorCookie = true;
 
     public function __construct(
         private readonly CookieManagerInterface $cookieManager,
         private readonly CookieMetadataFactory $cookieMetadataFactory,
         private readonly RequestInterface $request,
         private readonly ResponseHttp $response,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $logger,
+        private readonly HeaderIdentity $headerIdentity
     ) {
+    }
+
+    /**
+     * Ids an earlier request stored on the quote (QuoteIdentity). Used only when neither a header nor a
+     * cookie has them, so a placeOrder or a payment callback without either still joins the visitor and
+     * session of the cart. Call it before get(); after get() resolved an identity it changes nothing.
+     */
+    public function useStored(?string $visitorId, ?string $sessionId, bool $asConsent = false): void
+    {
+        if ($this->context !== null || !$this->isUuid((string) $visitorId)) {
+            return;
+        }
+        $this->stored = [
+            'visitorId' => (string) $visitorId,
+            'sessionId' => $this->isUuid((string) $sessionId) ? (string) $sessionId : null,
+        ];
+        $this->storedConsent = $asConsent && $this->stored['sessionId'] !== null;
+        // An earlier get() without these ids may have given up; let the next one try again.
+        $this->unresolved = false;
+    }
+
+    /**
+     * True when the quote offered a visitor and a session as consent (useStored() with $asConsent). Only the
+     * purchase of a cart does that: QuoteIdentity stores the ids only after an event of the cart was queued
+     * with consent, so under wait_for_consent they stand in for the lm.js signal on a placeOrder or payment
+     * callback without the cookie or header. Other events keep needing the live signal, so a visitor who
+     * withdrew consent sends no new add to cart or checkout.
+     */
+    public function hasStoredConsent(): bool
+    {
+        return $this->storedConsent;
+    }
+
+    /**
+     * The identity get() resolved in this request, or null. Never resolves or mints by itself, so it is
+     * safe to call when consent was not checked.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function current(): ?array
+    {
+        return $this->context;
     }
 
     /**
@@ -102,9 +155,20 @@ class VisitorContext
         // turns out to live on a cacheable page and can never persist.
         $cacheable = $this->resolveCacheable();
 
+        $headerVisitorId = $this->headerIdentity->visitorId();
+        $headerSessionId = $this->headerIdentity->sessionId();
         $rawVisitorId = (string) $this->cookieManager->getCookie(self::VISITOR_COOKIE);
-        if ($this->isUuid($rawVisitorId)) {
+        $this->writeVisitorCookie = true;
+        if ($headerVisitorId !== null) {
+            // Headless front end: lm.js's _cwid on the front end host, sent as a header. It wins over a
+            // cookie, because a cookie on the Magento host can only be an older Magento mint.
+            $visitorId = $headerVisitorId;
+            $this->writeVisitorCookie = false;
+        } elseif ($this->isUuid($rawVisitorId)) {
             $visitorId = $rawVisitorId;
+        } elseif ($this->stored !== null) {
+            $visitorId = $this->stored['visitorId'];
+            $this->writeVisitorCookie = false;
         } elseif ($cacheable !== false) {
             $this->unresolved = true;
             return null;
@@ -114,7 +178,11 @@ class VisitorContext
 
         $session = $this->decodeSession();
         $isNew = false;
-        if ($session !== null && !isset($session[self::SERVER_SESSION_KEY])) {
+        if ($headerSessionId !== null) {
+            // lm.js's session on the front end host: adopt it like a _cws lm.js owns, never write it.
+            $sessionId = $headerSessionId;
+            $session = null;
+        } elseif ($session !== null && !isset($session[self::SERVER_SESSION_KEY])) {
             // lm.js owns this session and rolls it over itself: adopt it so
             // server and browser events join on session_id, and never write it.
             $sessionId = $session['sid'];
@@ -122,6 +190,12 @@ class VisitorContext
             // Magento's own session (lm.js is not running): keep it alive.
             $sessionId = $session['sid'];
             $this->serverSession = ['la' => $now] + $session;
+        } elseif ($this->stored !== null && $this->stored['sessionId'] !== null
+            && $this->stored['visitorId'] === $visitorId
+        ) {
+            // The cart's session, stored on the quote by an earlier request of the same visitor.
+            $sessionId = $this->stored['sessionId'];
+            $session = null;
         } elseif ($cacheable !== false) {
             // A mint of our own might not survive this response.
             $this->unresolved = true;
@@ -294,15 +368,18 @@ class VisitorContext
             $session = $this->serverSession === null
                 ? ''
                 : json_encode($this->serverSession, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-            $signature = $this->context['visitorId'] . '|' . $session;
-            if ($signature === $this->persisted) {
+            $visitor = $this->writeVisitorCookie ? (string) $this->context['visitorId'] : '';
+            $signature = $visitor . '|' . $session;
+            if ($signature === $this->persisted || $signature === '|') {
                 return;
             }
-            $this->cookieManager->setPublicCookie(
-                self::VISITOR_COOKIE,
-                (string) $this->context['visitorId'],
-                $this->metadata()->setDuration(self::COOKIE_DURATION)
-            );
+            if ($visitor !== '') {
+                $this->cookieManager->setPublicCookie(
+                    self::VISITOR_COOKIE,
+                    $visitor,
+                    $this->metadata()->setDuration(self::COOKIE_DURATION)
+                );
+            }
             if ($session !== '') {
                 // A session cookie, like lm.js's own _cws: no Max-Age/Expires.
                 $this->cookieManager->setPublicCookie(self::SESSION_COOKIE, $session, $this->metadata());
