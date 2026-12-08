@@ -290,6 +290,8 @@ Settings, the connection token, queues and cookies do not change. Do these by ha
 - A manual install: delete `app/code/Cwax/Banner` and copy the new version to
   `app/code/ConversionWax/Connector`.
 - Custom `di.xml` or code that names a `Cwax\Banner` class: use `ConversionWax\Connector`.
+- A widget tag saved in a third-party extension's own table keeps the old name and renders nothing.
+  Replace `Cwax\Banner` with `ConversionWax\Connector` there.
 - If your deployment commits `app/etc/config.php`, run `setup:upgrade` locally and commit it.
 
 A manual copy in `app/code/ConversionWax/Connector` also works. Then run:
