@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.0 (2026-12-08)
+
+- New: the entry URL of a session that Magento starts also keeps `dclid`, `rdt_cid`, `gad_source`,
+  `gad_campaignid` and `pp`. All 12 click ids and the extra ad parameters that the collector stores in
+  `ad_params` now reach it. Every other query parameter is still dropped. Consent behavior is unchanged.
+  CWTASKS-140, CWTASKS-260.
+- Fix: the entry URL never holds a cut click id. A click id or ad parameter value over 200 characters is
+  dropped, not cut. `utm_source`, `utm_medium` and `utm_campaign` are kept at any length, as before.
+  Over 20 parameters or 2048 characters, whole parameters are dropped: other `utm_*` and ad parameters
+  first, then the three campaign parameters, click ids last.
+- Fix: a same-host Referer is read up to 8192 characters (was 2048), so a long landing URL keeps a click id
+  at its end. A longer Referer is cut back to its last whole parameter.
+- Upgrade: `composer require conversionwax/module-connector:^1.1`, then `bin/magento cache:flush`. No
+  database change.
+
 ## 1.0.0 (2026-12-08)
 
 - Changed: the Magento module is now `ConversionWax_Connector` (was `Cwax_Banner`) and the PHP

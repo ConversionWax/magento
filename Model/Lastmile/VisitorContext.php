@@ -40,14 +40,21 @@ class VisitorContext
     private const UNCACHEABLE_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
     private const MAX_COOKIE_LENGTH = 4096;
 
-    // Query params kept on entryUrl: standard UTM parameters plus the click
-    // ids the collector's own attribution classifier recognizes (lastmile
-    // lib/lastmile-lib/src/classify.ts CLICK_IDS). Everything else - account
-    // confirmation keys, newsletter codes, any other store-specific token -
-    // is dropped.
+    // Query params kept on entryUrl: the utm_* parameters (utm_term, utm_content and utm_id included),
+    // the click ids the collector's attribution classifier recognizes (lastmile
+    // lib/lastmile-lib/src/classify.ts CLICK_IDS) and the extra ad parameters the collector stores in
+    // ad_params. Everything else - account confirmation keys, newsletter codes, any other
+    // store-specific token - is dropped.
     private const ALLOWED_ATTRIBUTION_CLICK_IDS = [
-        'gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid', 'ttclid', 'epik', 'sccid', 'li_fat_id', 'twclid',
+        'gclid', 'gbraid', 'wbraid', 'dclid', 'fbclid', 'ttclid', 'msclkid', 'epik', 'sccid', 'li_fat_id',
+        'twclid', 'rdt_cid',
     ];
+    private const ALLOWED_AD_PARAMS = ['gad_source', 'gad_campaignid', 'pp'];
+    /** The classifier reads these three (lastmile classify.ts classifyArrival); kept whole at any length. */
+    private const CLASSIFIER_UTM_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign'];
+    /** Same limits as the collector (lastmile-lib adParams.ts). */
+    private const MAX_AD_PARAM_VALUE_LENGTH = 200;
+    private const MAX_AD_PARAMS = 20;
 
     /** @var array<string, mixed>|null */
     private ?array $context = null;
@@ -491,7 +498,12 @@ class VisitorContext
     private function resolveEntry(): array
     {
         $referer = $this->request->getServer('HTTP_REFERER');
-        $page = is_string($referer) ? substr($referer, 0, 2048) : '';
+        // Not cut to 2048 here: the sanitizer limits each value, and a cut Referer could leave a partial click id.
+        // Over 8192 characters the cut goes back to the last whole parameter (browsers send at most 4096).
+        $page = is_string($referer) ? $referer : '';
+        if (strlen($page) > 8192) {
+            $page = substr($page, 0, (int) strrpos(substr($page, 0, 8192), '&'));
+        }
         if ($this->isAbsoluteHttpUrl($page) && $this->isStoreUrl($page)) {
             return ['url' => $this->sanitizeEntryUrl($page), 'referrer' => null];
         }
@@ -517,9 +529,9 @@ class VisitorContext
     }
 
     /**
-     * Keeps only the store's own path plus attribution params (utm_* and the
+     * Keeps only the store's own path plus attribution params (utm_*, the
      * collector's recognized click-id params - lastmile
-     * lib/lastmile-lib/src/classify.ts CLICK_IDS), so account confirmation
+     * lib/lastmile-lib/src/classify.ts CLICK_IDS - and gad_source, gad_campaignid, pp), so account confirmation
      * keys, newsletter codes, and any other sensitive query data never leave
      * the store. The rest of the query string is dropped.
      */
@@ -540,16 +552,42 @@ class VisitorContext
         if (isset($parts['query']) && $parts['query'] !== '') {
             parse_str($parts['query'], $params);
             $allowed = [];
+            $priority = [];
             foreach ($params as $key => $value) {
                 if (!is_string($value)) {
                     continue;
                 }
                 $lowerKey = strtolower((string) $key);
-                if (str_starts_with($lowerKey, 'utm_')
-                    || in_array($lowerKey, self::ALLOWED_ATTRIBUTION_CLICK_IDS, true)
-                ) {
-                    $allowed[$key] = $value;
+                if (in_array($lowerKey, self::ALLOWED_ATTRIBUTION_CLICK_IDS, true)) {
+                    $rank = 0;
+                } elseif (in_array($lowerKey, self::CLASSIFIER_UTM_PARAMS, true)) {
+                    $rank = 1;
+                } elseif (str_starts_with($lowerKey, 'utm_') || in_array($lowerKey, self::ALLOWED_AD_PARAMS, true)) {
+                    $rank = 2;
+                } else {
+                    continue;
                 }
+                // A click id or ad parameter over the collector limit is dropped, never cut: a partly cut click
+                // id is a wrong click id. utm_source, utm_medium and utm_campaign feed the classifier and stay whole.
+                if ($rank !== 1 && strlen($value) > self::MAX_AD_PARAM_VALUE_LENGTH) {
+                    continue;
+                }
+                $allowed[$key] = $value;
+                $priority[$key] = $rank;
+            }
+            // Over a limit, whole parameters go, never characters: the last one of the lowest priority first,
+            // so the click ids stay longest.
+            while ($allowed !== []
+                && (count($allowed) > self::MAX_AD_PARAMS
+                    || strlen($path . '?' . http_build_query($allowed)) > 2048)
+            ) {
+                $drop = null;
+                foreach ($priority as $key => $rank) {
+                    if ($drop === null || $rank >= $priority[$drop]) {
+                        $drop = $key;
+                    }
+                }
+                unset($allowed[$drop], $priority[$drop]);
             }
             if ($allowed !== []) {
                 $query = '?' . http_build_query($allowed);
