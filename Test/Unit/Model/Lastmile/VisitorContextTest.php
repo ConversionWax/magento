@@ -376,6 +376,46 @@ class VisitorContextTest extends TestCase
         $this->assertNull($context['entryReferrer']);
     }
 
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function adParamNames(): array
+    {
+        $names = [
+            'gclid', 'gbraid', 'wbraid', 'dclid', 'fbclid', 'ttclid', 'msclkid', 'epik', 'sccid', 'li_fat_id',
+            'twclid', 'rdt_cid',
+            'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id',
+            'gad_source', 'gad_campaignid', 'pp',
+        ];
+
+        return array_combine($names, array_map(static fn (string $n): array => [$n], $names));
+    }
+
+    #[DataProvider('adParamNames')]
+    public function testEveryAdParameterIsKeptOnTheEntryUrl(string $name): void
+    {
+        $this->jar = [];
+
+        $context = $this->context(server: [
+            'HTTP_HOST' => 'shop.test',
+            'HTTP_REFERER' => 'https://shop.test/sale?' . $name . '=v1&token=secret',
+        ])->get();
+
+        $this->assertSame('/sale?' . $name . '=v1', $context['entryUrl']);
+    }
+
+    public function testOtherParametersAreStillDroppedFromTheEntryUrl(): void
+    {
+        $this->jar = [];
+
+        $context = $this->context(server: [
+            'HTTP_HOST' => 'shop.test',
+            'HTTP_REFERER' => 'https://shop.test/sale?gad_source=1&key=abc&ppx=1&rdt_cid=r1',
+        ])->get();
+
+        $this->assertSame('/sale?gad_source=1&rdt_cid=r1', $context['entryUrl']);
+    }
+
     public function testTheRefererHostIsComparedWithoutThePort(): void
     {
         $this->jar = [];

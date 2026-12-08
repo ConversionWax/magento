@@ -40,14 +40,16 @@ class VisitorContext
     private const UNCACHEABLE_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
     private const MAX_COOKIE_LENGTH = 4096;
 
-    // Query params kept on entryUrl: standard UTM parameters plus the click
-    // ids the collector's own attribution classifier recognizes (lastmile
-    // lib/lastmile-lib/src/classify.ts CLICK_IDS). Everything else - account
-    // confirmation keys, newsletter codes, any other store-specific token -
-    // is dropped.
+    // Query params kept on entryUrl: the utm_* parameters (utm_term, utm_content and utm_id included),
+    // the click ids the collector's attribution classifier recognizes (lastmile
+    // lib/lastmile-lib/src/classify.ts CLICK_IDS) and the extra ad parameters the collector stores in
+    // ad_params. Everything else - account confirmation keys, newsletter codes, any other
+    // store-specific token - is dropped.
     private const ALLOWED_ATTRIBUTION_CLICK_IDS = [
-        'gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid', 'ttclid', 'epik', 'sccid', 'li_fat_id', 'twclid',
+        'gclid', 'gbraid', 'wbraid', 'dclid', 'fbclid', 'ttclid', 'msclkid', 'epik', 'sccid', 'li_fat_id',
+        'twclid', 'rdt_cid',
     ];
+    private const ALLOWED_AD_PARAMS = ['gad_source', 'gad_campaignid', 'pp'];
 
     /** @var array<string, mixed>|null */
     private ?array $context = null;
@@ -517,9 +519,9 @@ class VisitorContext
     }
 
     /**
-     * Keeps only the store's own path plus attribution params (utm_* and the
+     * Keeps only the store's own path plus attribution params (utm_*, the
      * collector's recognized click-id params - lastmile
-     * lib/lastmile-lib/src/classify.ts CLICK_IDS), so account confirmation
+     * lib/lastmile-lib/src/classify.ts CLICK_IDS - and gad_source, gad_campaignid, pp), so account confirmation
      * keys, newsletter codes, and any other sensitive query data never leave
      * the store. The rest of the query string is dropped.
      */
@@ -547,6 +549,7 @@ class VisitorContext
                 $lowerKey = strtolower((string) $key);
                 if (str_starts_with($lowerKey, 'utm_')
                     || in_array($lowerKey, self::ALLOWED_ATTRIBUTION_CLICK_IDS, true)
+                    || in_array($lowerKey, self::ALLOWED_AD_PARAMS, true)
                 ) {
                     $allowed[$key] = $value;
                 }
