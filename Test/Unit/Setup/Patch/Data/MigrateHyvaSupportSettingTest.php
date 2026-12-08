@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Setup\Patch\Data;
+namespace ConversionWax\Connector\Test\Unit\Setup\Patch\Data;
 
-use Cwax\Banner\Setup\Patch\Data\MigrateHyvaSupportSetting;
+use ConversionWax\Connector\Setup\Patch\Data\MigrateHyvaSupportSetting;
 use Magento\Framework\Setup\ModuleDataSetupInterface;
 use PHPUnit\Framework\TestCase;
 

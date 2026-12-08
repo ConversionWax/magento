@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Model\Consent;
+namespace ConversionWax\Connector\Test\Unit\Model\Consent;
 
-use Cwax\Banner\Api\Data\ConsentDecisionInterface;
-use Cwax\Banner\Api\StoreConfigProviderInterface;
-use Cwax\Banner\Model\Consent\ModeConsentResolver;
+use ConversionWax\Connector\Api\Data\ConsentDecisionInterface;
+use ConversionWax\Connector\Api\StoreConfigProviderInterface;
+use ConversionWax\Connector\Model\Consent\ModeConsentResolver;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;

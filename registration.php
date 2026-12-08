@@ -3,6 +3,6 @@ use Magento\Framework\Component\ComponentRegistrar;
 
 ComponentRegistrar::register(
     ComponentRegistrar::MODULE,
-    'Cwax_Banner',
+    'ConversionWax_Connector',
     __DIR__
 );

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Model\Lastmile;
+namespace ConversionWax\Connector\Model\Lastmile;
 
 use Magento\Framework\App\Request\Http as HttpRequest;
 use Magento\Framework\App\RequestInterface;

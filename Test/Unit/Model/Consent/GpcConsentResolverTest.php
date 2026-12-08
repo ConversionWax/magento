@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Model\Consent;
+namespace ConversionWax\Connector\Test\Unit\Model\Consent;
 
-use Cwax\Banner\Api\Data\ConsentDecisionInterface;
-use Cwax\Banner\Model\Consent\GpcConsentResolver;
+use ConversionWax\Connector\Api\Data\ConsentDecisionInterface;
+use ConversionWax\Connector\Model\Consent\GpcConsentResolver;
 use Magento\Framework\App\Request\Http;
 use Magento\Framework\App\RequestInterface;
 use PHPUnit\Framework\Attributes\DataProvider;

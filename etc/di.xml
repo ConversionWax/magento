@@ -9,13 +9,13 @@
         </arguments>
     </type>
 
-    <preference for="Cwax\Banner\Api\ConsentResolverInterface"
-                type="Cwax\Banner\Model\Consent\CompositeConsentResolver"/>
-    <preference for="Cwax\Banner\Api\StoreConfigProviderInterface"
-                type="Cwax\Banner\Model\Consent\StoreConfigProvider"/>
+    <preference for="ConversionWax\Connector\Api\ConsentResolverInterface"
+                type="ConversionWax\Connector\Model\Consent\CompositeConsentResolver"/>
+    <preference for="ConversionWax\Connector\Api\StoreConfigProviderInterface"
+                type="ConversionWax\Connector\Model\Consent\StoreConfigProvider"/>
 
     <!-- A quote save can run while the checkout session is still loading its quote. -->
-    <type name="Cwax\Banner\Model\Lastmile\IdentifyRecorder">
+    <type name="ConversionWax\Connector\Model\Lastmile\IdentifyRecorder">
         <arguments>
             <argument name="checkoutSession" xsi:type="object">Magento\Checkout\Model\Session\Proxy</argument>
         </arguments>
@@ -29,13 +29,13 @@
         additive as long as the third party picks a key not already used
         below. No edit to this module is required or expected.
     -->
-    <type name="Cwax\Banner\Model\Consent\CompositeConsentResolver">
+    <type name="ConversionWax\Connector\Model\Consent\CompositeConsentResolver">
         <arguments>
             <argument name="resolvers" xsi:type="array">
-                <item name="gpc" xsi:type="object">Cwax\Banner\Model\Consent\GpcConsentResolver</item>
-                <item name="cookieRestriction" xsi:type="object">Cwax\Banner\Model\Consent\CookieRestrictionConsentResolver</item>
-                <item name="mode" xsi:type="object">Cwax\Banner\Model\Consent\ModeConsentResolver</item>
-                <item name="snippetIdentity" xsi:type="object">Cwax\Banner\Model\Consent\SnippetIdentityConsentResolver</item>
+                <item name="gpc" xsi:type="object">ConversionWax\Connector\Model\Consent\GpcConsentResolver</item>
+                <item name="cookieRestriction" xsi:type="object">ConversionWax\Connector\Model\Consent\CookieRestrictionConsentResolver</item>
+                <item name="mode" xsi:type="object">ConversionWax\Connector\Model\Consent\ModeConsentResolver</item>
+                <item name="snippetIdentity" xsi:type="object">ConversionWax\Connector\Model\Consent\SnippetIdentityConsentResolver</item>
             </argument>
         </arguments>
     </type>

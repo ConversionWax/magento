@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Observer\Lastmile;
+namespace ConversionWax\Connector\Test\Unit\Observer\Lastmile;
 
-use Cwax\Banner\Model\Lastmile\IdentifyRecorder;
-use Cwax\Banner\Observer\Lastmile\NewsletterSubscriberObserver;
+use ConversionWax\Connector\Model\Lastmile\IdentifyRecorder;
+use ConversionWax\Connector\Observer\Lastmile\NewsletterSubscriberObserver;
 use Magento\Framework\Event;
 use Magento\Framework\Event\Observer;
 use Magento\Newsletter\Model\Subscriber;

@@ -4,15 +4,15 @@
         <!-- The lm.js block names the page's product with cw.push(['context', ...]). -->
         <referenceBlock name="cwax.lastmile">
             <arguments>
-                <argument name="product_view" xsi:type="object">Cwax\Banner\ViewModel\ProductView</argument>
+                <argument name="product_view" xsi:type="object">ConversionWax\Connector\ViewModel\ProductView</argument>
             </arguments>
         </referenceBlock>
         <referenceContainer name="head.additional">
             <block class="Magento\Framework\View\Element\Template"
                    name="cwax.product.view"
-                   template="Cwax_Banner::product-view.phtml">
+                   template="ConversionWax_Connector::product-view.phtml">
                 <arguments>
-                    <argument name="view_model" xsi:type="object">Cwax\Banner\ViewModel\ProductView</argument>
+                    <argument name="view_model" xsi:type="object">ConversionWax\Connector\ViewModel\ProductView</argument>
                 </arguments>
             </block>
         </referenceContainer>

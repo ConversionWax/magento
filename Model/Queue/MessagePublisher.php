@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Model\Queue;
+namespace ConversionWax\Connector\Model\Queue;
 
 use Magento\Framework\MessageQueue\PublisherInterface;
 

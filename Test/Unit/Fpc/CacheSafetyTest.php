@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Fpc;
+namespace ConversionWax\Connector\Test\Unit\Fpc;
 
 use PHPUnit\Framework\TestCase;
 

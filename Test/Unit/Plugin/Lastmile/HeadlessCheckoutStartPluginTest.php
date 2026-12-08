@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Plugin\Lastmile;
+namespace ConversionWax\Connector\Test\Unit\Plugin\Lastmile;
 
-use Cwax\Banner\Model\Lastmile\EventQueue;
-use Cwax\Banner\Model\Lastmile\QuoteIdentity;
-use Cwax\Banner\Plugin\Lastmile\HeadlessCheckoutStartPlugin;
+use ConversionWax\Connector\Model\Lastmile\EventQueue;
+use ConversionWax\Connector\Model\Lastmile\QuoteIdentity;
+use ConversionWax\Connector\Plugin\Lastmile\HeadlessCheckoutStartPlugin;
 use Magento\Checkout\Model\Session as CheckoutSession;
 use Magento\Quote\Api\CartRepositoryInterface;
 use Magento\Quote\Model\Quote;

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Plugin\Lastmile;
+namespace ConversionWax\Connector\Test\Unit\Plugin\Lastmile;
 
-use Cwax\Banner\Model\Lastmile\IdentifyRecorder;
-use Cwax\Banner\Plugin\Lastmile\GuestPaymentEmailPlugin;
+use ConversionWax\Connector\Model\Lastmile\IdentifyRecorder;
+use ConversionWax\Connector\Plugin\Lastmile\GuestPaymentEmailPlugin;
 use Magento\Checkout\Api\GuestPaymentInformationManagementInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;

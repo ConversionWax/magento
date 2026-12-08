@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\ViewModel;
+namespace ConversionWax\Connector\Test\Unit\ViewModel;
 
-use Cwax\Banner\Model\Config;
-use Cwax\Banner\ViewModel\ProductView;
+use ConversionWax\Connector\Model\Config;
+use ConversionWax\Connector\ViewModel\ProductView;
 use Magento\Catalog\Helper\Data as CatalogHelper;
 use Magento\Catalog\Model\Product;
 use Magento\Store\Api\Data\StoreInterface;
@@ -49,7 +49,7 @@ class ProductViewTest extends TestCase
         $root = dirname(__DIR__, 3);
         $xml = simplexml_load_file($root . '/view/frontend/layout/catalog_product_view.xml');
         $this->assertNotFalse($xml);
-        $blocks = $xml->xpath('//referenceContainer[@name="head.additional"]/block[@template="Cwax_Banner::product-view.phtml"]');
+        $blocks = $xml->xpath('//referenceContainer[@name="head.additional"]/block[@template="ConversionWax_Connector::product-view.phtml"]');
         $this->assertCount(1, $blocks);
 
         $template = (string) file_get_contents($root . '/view/frontend/templates/product-view.phtml');

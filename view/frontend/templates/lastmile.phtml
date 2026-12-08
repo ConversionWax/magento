@@ -26,15 +26,15 @@
  */
 declare(strict_types=1);
 
-/** @var \Cwax\Banner\ViewModel\LastmileSnippet $viewModel */
+/** @var \ConversionWax\Connector\ViewModel\LastmileSnippet $viewModel */
 $viewModel = $block->getData('view_model');
 if (!$viewModel->isEnabled()) {
     return;
 }
-/** @var \Cwax\Banner\ViewModel\ProductView|null $productView set by layout/catalog_product_view.xml */
+/** @var \ConversionWax\Connector\ViewModel\ProductView|null $productView set by layout/catalog_product_view.xml */
 $productView = $block->getData('product_view');
 $sku = $productView ? $productView->getSku() : '';
-/** @var \Cwax\Banner\ViewModel\CategoryView|null $categoryView set by layout/catalog_category_view.xml */
+/** @var \ConversionWax\Connector\ViewModel\CategoryView|null $categoryView set by layout/catalog_category_view.xml */
 $categoryView = $block->getData('category_view');
 $contextData = $sku === ''
     ? ($categoryView ? $categoryView->getContext() : [])

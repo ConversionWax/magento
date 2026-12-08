@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Model\Lastmile;
+namespace ConversionWax\Connector\Test\Unit\Model\Lastmile;
 
-use Cwax\Banner\Model\Config;
-use Cwax\Banner\Model\Lastmile\OrderEventQueue;
-use Cwax\Banner\Model\Lastmile\OrderNetSales;
-use Cwax\Banner\Model\Queue\MessagePublisher;
+use ConversionWax\Connector\Model\Config;
+use ConversionWax\Connector\Model\Lastmile\OrderEventQueue;
+use ConversionWax\Connector\Model\Lastmile\OrderNetSales;
+use ConversionWax\Connector\Model\Queue\MessagePublisher;
 use Magento\Sales\Api\Data\CreditmemoInterface;
 use Magento\Sales\Api\Data\OrderInterface;
 use PHPUnit\Framework\MockObject\MockObject;

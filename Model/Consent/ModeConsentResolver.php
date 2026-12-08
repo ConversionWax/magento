@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Model\Consent;
+namespace ConversionWax\Connector\Model\Consent;
 
-use Cwax\Banner\Api\ConsentResolverInterface;
-use Cwax\Banner\Api\Data\ConsentDecisionInterface;
-use Cwax\Banner\Api\StoreConfigProviderInterface;
+use ConversionWax\Connector\Api\ConsentResolverInterface;
+use ConversionWax\Connector\Api\Data\ConsentDecisionInterface;
+use ConversionWax\Connector\Api\StoreConfigProviderInterface;
 
 class ModeConsentResolver implements ConsentResolverInterface
 {

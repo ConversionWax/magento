@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Observer\Lastmile;
+namespace ConversionWax\Connector\Test\Unit\Observer\Lastmile;
 
-use Cwax\Banner\Model\Lastmile\EmailHasher;
-use Cwax\Banner\Model\Lastmile\EventQueue;
-use Cwax\Banner\Model\Lastmile\QuoteIdentity;
-use Cwax\Banner\Observer\Lastmile\PurchaseObserver;
+use ConversionWax\Connector\Model\Lastmile\EmailHasher;
+use ConversionWax\Connector\Model\Lastmile\EventQueue;
+use ConversionWax\Connector\Model\Lastmile\QuoteIdentity;
+use ConversionWax\Connector\Observer\Lastmile\PurchaseObserver;
 use Magento\Framework\App\State;
 use Magento\Framework\Event;
 use Magento\Framework\Event\Observer;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\ViewModel;
+namespace ConversionWax\Connector\ViewModel;
 
 use Magento\Framework\View\Element\Block\ArgumentInterface;
 use Magento\Store\Model\Store;

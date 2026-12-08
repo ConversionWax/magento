@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Model\Consent;
+namespace ConversionWax\Connector\Test\Unit\Model\Consent;
 
-use Cwax\Banner\Api\Data\ConsentDecisionInterface;
-use Cwax\Banner\Model\Consent\ConsentDecision;
+use ConversionWax\Connector\Api\Data\ConsentDecisionInterface;
+use ConversionWax\Connector\Model\Consent\ConsentDecision;
 use PHPUnit\Framework\TestCase;
 
 /**

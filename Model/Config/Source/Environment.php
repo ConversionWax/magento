@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Model\Config\Source;
+namespace ConversionWax\Connector\Model\Config\Source;
 
 use Magento\Framework\Data\OptionSourceInterface;
 

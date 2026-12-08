@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Observer\Lastmile;
+namespace ConversionWax\Connector\Observer\Lastmile;
 
-use Cwax\Banner\Model\Lastmile\OrderEventQueue;
+use ConversionWax\Connector\Model\Lastmile\OrderEventQueue;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 use Magento\Sales\Api\Data\OrderInterface;

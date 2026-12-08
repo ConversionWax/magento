@@ -1,5 +1,5 @@
 <?php
-namespace Cwax\Banner\Block\Widget;
+namespace ConversionWax\Connector\Block\Widget;
 
 use Magento\Framework\View\Element\Template;
 use Magento\Widget\Block\BlockInterface;

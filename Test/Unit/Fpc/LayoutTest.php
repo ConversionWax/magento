@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Fpc;
+namespace ConversionWax\Connector\Test\Unit\Fpc;
 
 use PHPUnit\Framework\TestCase;
 
@@ -19,7 +19,7 @@ class LayoutTest extends TestCase
         $block = $layout->xpath('//referenceContainer[@name="head.additional"]/block[@name="cwax.lastmile"]');
 
         $this->assertCount(1, $block);
-        $this->assertSame('Cwax_Banner::lastmile.phtml', (string) $block[0]['template']);
+        $this->assertSame('ConversionWax_Connector::lastmile.phtml', (string) $block[0]['template']);
     }
 
     public function testEveryStorefrontPageGetsTheCartBlockInTheHead(): void
@@ -28,11 +28,11 @@ class LayoutTest extends TestCase
         $block = $layout->xpath('//referenceContainer[@name="head.additional"]/block[@name="cwax.cart"]');
 
         $this->assertCount(1, $block);
-        $this->assertSame('Cwax_Banner::cart.phtml', (string) $block[0]['template']);
+        $this->assertSame('ConversionWax_Connector::cart.phtml', (string) $block[0]['template']);
         // A block with cacheable="false" would turn off full-page cache for the whole store.
         $this->assertNotSame('false', (string) $block[0]['cacheable']);
         $argument = $block[0]->xpath('arguments/argument[@name="view_model"]');
-        $this->assertSame('Cwax\Banner\ViewModel\CartData', trim((string) $argument[0]));
+        $this->assertSame('ConversionWax\Connector\ViewModel\CartData', trim((string) $argument[0]));
     }
 
     public function testNoHyvaSpecificLayoutIsNeeded(): void
@@ -53,6 +53,6 @@ class LayoutTest extends TestCase
         $argument = $layout->xpath('//referenceBlock[@name="cwax.lastmile"]/arguments/argument[@name="product_view"]');
 
         $this->assertCount(1, $argument);
-        $this->assertSame('Cwax\Banner\ViewModel\ProductView', trim((string) $argument[0]));
+        $this->assertSame('ConversionWax\Connector\ViewModel\ProductView', trim((string) $argument[0]));
     }
 }

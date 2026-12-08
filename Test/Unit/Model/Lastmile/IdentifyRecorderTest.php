@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Model\Lastmile;
+namespace ConversionWax\Connector\Test\Unit\Model\Lastmile;
 
-use Cwax\Banner\Model\Lastmile\EmailHasher;
-use Cwax\Banner\Model\Lastmile\EventQueue;
-use Cwax\Banner\Model\Lastmile\IdentifyRecorder;
+use ConversionWax\Connector\Model\Lastmile\EmailHasher;
+use ConversionWax\Connector\Model\Lastmile\EventQueue;
+use ConversionWax\Connector\Model\Lastmile\IdentifyRecorder;
 use Magento\Checkout\Model\Session as CheckoutSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;

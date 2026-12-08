@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Api;
+namespace ConversionWax\Connector\Api;
 
 interface StoreConfigProviderInterface
 {

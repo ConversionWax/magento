@@ -5,21 +5,21 @@
          cart and purchase are global (etc/events.xml); these are the storefront-only observers. -->
     <event name="controller_front_send_response_before">
         <observer name="conversionwax_lastmile_identity_flush"
-                  instance="Cwax\Banner\Observer\Lastmile\IdentityFlushObserver"/>
+                  instance="ConversionWax\Connector\Observer\Lastmile\IdentityFlushObserver"/>
     </event>
     <!-- generateCustomerToken: CustomerTokenService dispatches customer_login. -->
     <event name="customer_login">
         <observer name="conversionwax_lastmile_customer_login"
-                  instance="Cwax\Banner\Observer\Lastmile\IdentifyObserver"/>
+                  instance="ConversionWax\Connector\Observer\Lastmile\IdentifyObserver"/>
     </event>
     <!-- setGuestEmailOnCart saves the quote with the guest email. -->
     <event name="sales_quote_save_after">
         <observer name="conversionwax_lastmile_guest_quote_email"
-                  instance="Cwax\Banner\Observer\Lastmile\GuestQuoteEmailObserver"/>
+                  instance="ConversionWax\Connector\Observer\Lastmile\GuestQuoteEmailObserver"/>
     </event>
     <!-- subscribeEmailToNewsletter. -->
     <event name="newsletter_subscriber_save_after">
         <observer name="conversionwax_lastmile_newsletter_signup"
-                  instance="Cwax\Banner\Observer\Lastmile\NewsletterSubscriberObserver"/>
+                  instance="ConversionWax\Connector\Observer\Lastmile\NewsletterSubscriberObserver"/>
     </event>
 </config>

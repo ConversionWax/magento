@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Observer\Lastmile;
+namespace ConversionWax\Connector\Test\Unit\Observer\Lastmile;
 
 use PHPUnit\Framework\TestCase;
 
@@ -45,9 +45,9 @@ class ObserverRegistrationTest extends TestCase
         // observers live in etc/events.xml, not in an area file.
         $registrations = $this->registrations();
         foreach ([
-            'etc/events.xml sales_order_creditmemo_refund Cwax\Banner\Observer\Lastmile\CreditmemoRefundObserver',
-            'etc/events.xml sales_order_creditmemo_save_after Cwax\Banner\Observer\Lastmile\CreditmemoSaveObserver',
-            'etc/events.xml order_cancel_after Cwax\Banner\Observer\Lastmile\OrderCancelObserver',
+            'etc/events.xml sales_order_creditmemo_refund ConversionWax\Connector\Observer\Lastmile\CreditmemoRefundObserver',
+            'etc/events.xml sales_order_creditmemo_save_after ConversionWax\Connector\Observer\Lastmile\CreditmemoSaveObserver',
+            'etc/events.xml order_cancel_after ConversionWax\Connector\Observer\Lastmile\OrderCancelObserver',
         ] as $expected) {
             $this->assertContains($expected, $registrations);
         }

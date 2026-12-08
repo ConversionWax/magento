@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Model\Lastmile;
+namespace ConversionWax\Connector\Test\Unit\Model\Lastmile;
 
-use Cwax\Banner\Model\Lastmile\HeaderIdentity;
+use ConversionWax\Connector\Model\Lastmile\HeaderIdentity;
 use Magento\Framework\App\Request\Http;
 use Magento\Framework\App\RequestInterface;
 use PHPUnit\Framework\Attributes\DataProvider;

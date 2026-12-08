@@ -8,17 +8,17 @@
         <referenceContainer name="head.additional">
             <block class="Magento\Framework\View\Element\Template"
                    name="cwax.lastmile"
-                   template="Cwax_Banner::lastmile.phtml">
+                   template="ConversionWax_Connector::lastmile.phtml">
                 <arguments>
-                    <argument name="view_model" xsi:type="object">Cwax\Banner\ViewModel\LastmileSnippet</argument>
+                    <argument name="view_model" xsi:type="object">ConversionWax\Connector\ViewModel\LastmileSnippet</argument>
                 </arguments>
             </block>
             <!-- Live cart for the banner embed (window.cwaxCart and the cwax:cart event). -->
             <block class="Magento\Framework\View\Element\Template"
                    name="cwax.cart"
-                   template="Cwax_Banner::cart.phtml">
+                   template="ConversionWax_Connector::cart.phtml">
                 <arguments>
-                    <argument name="view_model" xsi:type="object">Cwax\Banner\ViewModel\CartData</argument>
+                    <argument name="view_model" xsi:type="object">ConversionWax\Connector\ViewModel\CartData</argument>
                 </arguments>
             </block>
         </referenceContainer>

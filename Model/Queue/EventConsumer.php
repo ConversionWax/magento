@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Model\Queue;
+namespace ConversionWax\Connector\Model\Queue;
 
-use Cwax\Banner\Model\Config;
-use Cwax\Banner\Model\Lastmile\StoreUrl;
+use ConversionWax\Connector\Model\Config;
+use ConversionWax\Connector\Model\Lastmile\StoreUrl;
 use Magento\Framework\HTTP\Client\Curl;
 use Magento\Framework\HTTP\Client\CurlFactory;
 use Psr\Log\LoggerInterface;
@@ -70,7 +70,7 @@ class EventConsumer
             $curl->setOption(CURLOPT_FOLLOWLOCATION, false);
             $curl->addHeader('Authorization', 'Bearer ' . $this->config->getApiToken($storeId));
             $curl->addHeader('Content-Type', 'application/json');
-            $curl->addHeader('User-Agent', 'ConversionWax-Magento/0.8.0');
+            $curl->addHeader('User-Agent', 'ConversionWax-Magento/0.9.0');
             $curl->post($this->config->getEventsUrl($storeId), $body);
             $status = $curl->getStatus();
         } catch (\Throwable $exception) {

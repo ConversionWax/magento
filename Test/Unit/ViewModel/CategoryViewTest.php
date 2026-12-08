@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\ViewModel;
+namespace ConversionWax\Connector\Test\Unit\ViewModel;
 
-use Cwax\Banner\Model\Config;
-use Cwax\Banner\ViewModel\CategoryView;
+use ConversionWax\Connector\Model\Config;
+use ConversionWax\Connector\ViewModel\CategoryView;
 use Magento\Catalog\Helper\Data as CatalogHelper;
 use Magento\Catalog\Model\Category;
 use Magento\Store\Api\Data\StoreInterface;
@@ -124,7 +124,7 @@ class CategoryViewTest extends TestCase
         $this->assertNotFalse($xml);
         $args = $xml->xpath('//referenceBlock[@name="cwax.lastmile"]/arguments/argument[@name="category_view"]');
         $this->assertCount(1, $args);
-        $this->assertSame('Cwax\Banner\ViewModel\CategoryView', trim((string) $args[0]));
+        $this->assertSame('ConversionWax\Connector\ViewModel\CategoryView', trim((string) $args[0]));
 
         $template = (string) file_get_contents($root . '/view/frontend/templates/lastmile.phtml');
         $this->assertStringContainsString("getData('category_view')", $template);

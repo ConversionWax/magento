@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Observer\Lastmile;
+namespace ConversionWax\Connector\Observer\Lastmile;
 
-use Cwax\Banner\Model\Lastmile\VisitorContext;
+use ConversionWax\Connector\Model\Lastmile\VisitorContext;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 use Psr\Log\LoggerInterface;

@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Model\Consent;
+namespace ConversionWax\Connector\Model\Consent;
 
-use Cwax\Banner\Api\ConsentResolverInterface;
-use Cwax\Banner\Api\Data\ConsentDecisionInterface;
-use Cwax\Banner\Api\StoreConfigProviderInterface;
-use Cwax\Banner\Model\Lastmile\HeaderIdentity;
-use Cwax\Banner\Model\Lastmile\VisitorContext;
+use ConversionWax\Connector\Api\ConsentResolverInterface;
+use ConversionWax\Connector\Api\Data\ConsentDecisionInterface;
+use ConversionWax\Connector\Api\StoreConfigProviderInterface;
+use ConversionWax\Connector\Model\Lastmile\HeaderIdentity;
+use ConversionWax\Connector\Model\Lastmile\VisitorContext;
 use Magento\Framework\Stdlib\CookieManagerInterface;
 
 class SnippetIdentityConsentResolver implements ConsentResolverInterface
 {
     /**
-     * Must match Cwax\Banner\Model\Lastmile\VisitorContext::BROWSER_SESSION_COOKIE.
+     * Must match ConversionWax\Connector\Model\Lastmile\VisitorContext::BROWSER_SESSION_COOKIE.
      * This is lm.js's own true session cookie (no Max-Age -
      * conversionwax_lastmile packages/snippet/src/cookies.ts CWS), not
      * _cwid/_cwvs. Those two persist 400 days and are minted by the same

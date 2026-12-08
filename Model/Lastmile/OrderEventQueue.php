@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Model\Lastmile;
+namespace ConversionWax\Connector\Model\Lastmile;
 
-use Cwax\Banner\Model\Config;
-use Cwax\Banner\Model\Queue\MessagePublisher;
+use ConversionWax\Connector\Model\Config;
+use ConversionWax\Connector\Model\Queue\MessagePublisher;
 use Magento\Sales\Api\Data\CreditmemoInterface;
 use Magento\Sales\Api\Data\OrderInterface;
 use Psr\Log\LoggerInterface;
