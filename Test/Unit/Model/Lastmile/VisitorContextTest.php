@@ -416,6 +416,72 @@ class VisitorContextTest extends TestCase
         $this->assertSame('/sale?gad_source=1&rdt_cid=r1', $context['entryUrl']);
     }
 
+    public function testALongValueIsDroppedNotCutAndTheClickIdStaysWhole(): void
+    {
+        $this->jar = [];
+        $gclid = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+
+        $context = $this->context(server: [
+            'HTTP_HOST' => 'shop.test',
+            'HTTP_REFERER' => 'https://shop.test/p?utm_term=' . str_repeat('a', 2010) . '&gclid=' . $gclid,
+        ])->get();
+
+        $this->assertSame('/p?gclid=' . $gclid, $context['entryUrl']);
+    }
+
+    public function testAValueOfExactlyTheLimitIsKeptAndOneOverIsDropped(): void
+    {
+        $this->jar = [];
+        $kept = str_repeat('b', 200);
+
+        $context = $this->context(server: [
+            'HTTP_HOST' => 'shop.test',
+            'HTTP_REFERER' => 'https://shop.test/p?utm_term=' . $kept . '&utm_content=' . str_repeat('c', 201) . '&gclid=g1',
+        ])->get();
+
+        $this->assertSame('/p?utm_term=' . $kept . '&gclid=g1', $context['entryUrl']);
+    }
+
+    public function testAtMostTwentyParametersAreKept(): void
+    {
+        $this->jar = [];
+        $query = [];
+        for ($i = 1; $i <= 25; $i++) {
+            $query[] = 'utm_p' . $i . '=v';
+        }
+
+        $context = $this->context(server: [
+            'HTTP_HOST' => 'shop.test',
+            'HTTP_REFERER' => 'https://shop.test/p?' . implode('&', $query),
+        ])->get();
+
+        $this->assertSame(20, substr_count($context['entryUrl'], '='));
+        $this->assertStringContainsString('utm_p20=v', $context['entryUrl']);
+        $this->assertStringNotContainsString('utm_p21=v', $context['entryUrl']);
+    }
+
+    public function testOverTheTotalLimitWholeParametersAreDroppedFromTheEnd(): void
+    {
+        $this->jar = [];
+        $values = [];
+        foreach (['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'utm_a', 'utm_b', 'utm_c', 'utm_d', 'utm_e'] as $name) {
+            $values[$name] = str_repeat('x', 200);
+        }
+
+        $context = $this->context(server: [
+            'HTTP_HOST' => 'shop.test',
+            'HTTP_REFERER' => 'https://shop.test/p?' . http_build_query($values) . '&gclid=late',
+        ])->get();
+
+        $url = $context['entryUrl'];
+        $this->assertLessThanOrEqual(2048, strlen($url));
+        $this->assertStringContainsString('utm_source=' . str_repeat('x', 200), $url);
+        $this->assertStringNotContainsString('gclid', $url);
+        foreach (explode('&', substr($url, strlen('/p?'))) as $pair) {
+            $this->assertSame(200, strlen(explode('=', $pair, 2)[1]), 'no value is cut');
+        }
+    }
+
     public function testTheRefererHostIsComparedWithoutThePort(): void
     {
         $this->jar = [];

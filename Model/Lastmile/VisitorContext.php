@@ -50,6 +50,9 @@ class VisitorContext
         'twclid', 'rdt_cid',
     ];
     private const ALLOWED_AD_PARAMS = ['gad_source', 'gad_campaignid', 'pp'];
+    /** Same limits as the collector (lastmile-lib adParams.ts). */
+    private const MAX_AD_PARAM_VALUE_LENGTH = 200;
+    private const MAX_AD_PARAMS = 20;
 
     /** @var array<string, mixed>|null */
     private ?array $context = null;
@@ -493,7 +496,8 @@ class VisitorContext
     private function resolveEntry(): array
     {
         $referer = $this->request->getServer('HTTP_REFERER');
-        $page = is_string($referer) ? substr($referer, 0, 2048) : '';
+        // Not cut to 2048 here: the sanitizer limits each value, and a cut Referer could leave a partial click id.
+        $page = is_string($referer) ? substr($referer, 0, 8192) : '';
         if ($this->isAbsoluteHttpUrl($page) && $this->isStoreUrl($page)) {
             return ['url' => $this->sanitizeEntryUrl($page), 'referrer' => null];
         }
@@ -543,7 +547,8 @@ class VisitorContext
             parse_str($parts['query'], $params);
             $allowed = [];
             foreach ($params as $key => $value) {
-                if (!is_string($value)) {
+                // A value is kept whole or dropped, never cut: a partly cut click id is a wrong click id.
+                if (!is_string($value) || strlen($value) > self::MAX_AD_PARAM_VALUE_LENGTH) {
                     continue;
                 }
                 $lowerKey = strtolower((string) $key);
@@ -553,9 +558,18 @@ class VisitorContext
                 ) {
                     $allowed[$key] = $value;
                 }
+                if (count($allowed) >= self::MAX_AD_PARAMS) {
+                    break;
+                }
             }
-            if ($allowed !== []) {
+            // Over the total limit: drop whole parameters from the end, never characters.
+            while ($allowed !== []) {
                 $query = '?' . http_build_query($allowed);
+                if (strlen($path . $query) <= 2048) {
+                    break;
+                }
+                array_pop($allowed);
+                $query = '';
             }
         }
 
