@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Model\Lastmile;
+namespace ConversionWax\Connector\Test\Unit\Model\Lastmile;
 
-use Cwax\Banner\Model\Lastmile\StoreUrl;
+use ConversionWax\Connector\Model\Lastmile\StoreUrl;
 use Magento\Framework\App\Request\Http;
 use Magento\Store\Model\Store;
 use Magento\Store\Model\StoreManagerInterface;

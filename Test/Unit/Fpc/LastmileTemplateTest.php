@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Fpc;
+namespace ConversionWax\Connector\Test\Unit\Fpc;
 
-use Cwax\Banner\ViewModel\LastmileSnippet;
-use Cwax\Banner\ViewModel\ProductView;
+use ConversionWax\Connector\ViewModel\LastmileSnippet;
+use ConversionWax\Connector\ViewModel\ProductView;
 use Magento\Framework\View\Element\Template;
 use Magento\Framework\View\Helper\SecureHtmlRenderer;
 use PHPUnit\Framework\TestCase;

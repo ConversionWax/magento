@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Model\Consent;
+namespace ConversionWax\Connector\Model\Consent;
 
-use Cwax\Banner\Api\StoreConfigProviderInterface;
-use Cwax\Banner\Model\Config;
+use ConversionWax\Connector\Api\StoreConfigProviderInterface;
+use ConversionWax\Connector\Model\Config;
 use Magento\Framework\HTTP\Client\CurlFactory;
 use Magento\Framework\Serialize\SerializerInterface;
 use Psr\Log\LoggerInterface;

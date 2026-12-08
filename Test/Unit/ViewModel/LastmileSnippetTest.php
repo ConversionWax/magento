@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\ViewModel;
+namespace ConversionWax\Connector\Test\Unit\ViewModel;
 
-use Cwax\Banner\Model\Config;
-use Cwax\Banner\ViewModel\LastmileSnippet;
+use ConversionWax\Connector\Model\Config;
+use ConversionWax\Connector\ViewModel\LastmileSnippet;
 use Magento\Cookie\Helper\Cookie as CookieHelper;
 use Magento\Store\Api\Data\StoreInterface;
 use Magento\Store\Model\StoreManagerInterface;

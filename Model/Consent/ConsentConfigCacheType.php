@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Model\Consent;
+namespace ConversionWax\Connector\Model\Consent;
 
 use Magento\Framework\App\Cache\Type\FrontendPool;
 use Magento\Framework\Cache\Frontend\Decorator\TagScope;

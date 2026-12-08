@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Model;
+namespace ConversionWax\Connector\Test\Unit\Model;
 
-use Cwax\Banner\Model\Config;
+use ConversionWax\Connector\Model\Config;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Encryption\EncryptorInterface;
 use PHPUnit\Framework\Attributes\DataProvider;

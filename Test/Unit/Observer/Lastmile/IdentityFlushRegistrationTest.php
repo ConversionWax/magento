@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Observer\Lastmile;
+namespace ConversionWax\Connector\Test\Unit\Observer\Lastmile;
 
-use Cwax\Banner\Observer\Lastmile\IdentityFlushObserver;
-use Cwax\Banner\Observer\Lastmile\PurchaseObserver;
+use ConversionWax\Connector\Observer\Lastmile\IdentityFlushObserver;
+use ConversionWax\Connector\Observer\Lastmile\PurchaseObserver;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

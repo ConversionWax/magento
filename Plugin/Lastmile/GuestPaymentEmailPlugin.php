@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Plugin\Lastmile;
+namespace ConversionWax\Connector\Plugin\Lastmile;
 
-use Cwax\Banner\Model\Lastmile\IdentifyRecorder;
+use ConversionWax\Connector\Model\Lastmile\IdentifyRecorder;
 use Magento\Checkout\Api\GuestPaymentInformationManagementInterface;
 use Psr\Log\LoggerInterface;
 

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\ViewModel;
+namespace ConversionWax\Connector\Test\Unit\ViewModel;
 
-use Cwax\Banner\ViewModel\CartData;
+use ConversionWax\Connector\ViewModel\CartData;
 use Magento\Store\Api\Data\StoreInterface;
 use Magento\Store\Model\Store;
 use Magento\Store\Model\StoreManagerInterface;

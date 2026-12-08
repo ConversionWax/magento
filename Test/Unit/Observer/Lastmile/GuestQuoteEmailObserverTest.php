@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Observer\Lastmile;
+namespace ConversionWax\Connector\Test\Unit\Observer\Lastmile;
 
-use Cwax\Banner\Model\Lastmile\IdentifyRecorder;
-use Cwax\Banner\Model\Lastmile\QuoteIdentity;
-use Cwax\Banner\Observer\Lastmile\GuestQuoteEmailObserver;
+use ConversionWax\Connector\Model\Lastmile\IdentifyRecorder;
+use ConversionWax\Connector\Model\Lastmile\QuoteIdentity;
+use ConversionWax\Connector\Observer\Lastmile\GuestQuoteEmailObserver;
 use Magento\Framework\Event;
 use Magento\Framework\Event\Observer;
 use Magento\Quote\Model\Quote;

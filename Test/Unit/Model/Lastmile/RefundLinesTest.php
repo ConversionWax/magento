@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Model\Lastmile;
+namespace ConversionWax\Connector\Test\Unit\Model\Lastmile;
 
-use Cwax\Banner\Model\Lastmile\OrderNetSales;
+use ConversionWax\Connector\Model\Lastmile\OrderNetSales;
 use Magento\Sales\Api\Data\CreditmemoInterface;
 use Magento\Sales\Model\Order;
 use Magento\Sales\Model\Order\Creditmemo\Item as CreditmemoItem;

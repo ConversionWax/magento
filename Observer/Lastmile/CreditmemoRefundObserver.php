@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Observer\Lastmile;
+namespace ConversionWax\Connector\Observer\Lastmile;
 
-use Cwax\Banner\Model\Lastmile\RefundMarker;
+use ConversionWax\Connector\Model\Lastmile\RefundMarker;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 use Psr\Log\LoggerInterface;

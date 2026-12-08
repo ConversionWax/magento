@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Observer\Lastmile;
+namespace ConversionWax\Connector\Test\Unit\Observer\Lastmile;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -14,8 +14,8 @@ use PHPUnit\Framework\TestCase;
  */
 class HeadlessRegistrationTest extends TestCase
 {
-    private const NS = 'Cwax\Banner\Observer\Lastmile\\';
-    private const PLUGIN = 'Cwax\Banner\Plugin\Lastmile\HeadlessCheckoutStartPlugin';
+    private const NS = 'ConversionWax\Connector\Observer\Lastmile\\';
+    private const PLUGIN = 'ConversionWax\Connector\Plugin\Lastmile\HeadlessCheckoutStartPlugin';
 
     private function root(): string
     {

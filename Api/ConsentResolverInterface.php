@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Api;
+namespace ConversionWax\Connector\Api;
 
-use Cwax\Banner\Api\Data\ConsentDecisionInterface;
+use ConversionWax\Connector\Api\Data\ConsentDecisionInterface;
 
 interface ConsentResolverInterface
 {

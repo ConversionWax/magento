@@ -7,7 +7,7 @@
                 <resource id="Magento_Backend::stores">
                     <resource id="Magento_Backend::stores_settings">
                         <resource id="Magento_Config::config">
-                            <resource id="Cwax_Banner::lastmile_config"
+                            <resource id="ConversionWax_Connector::lastmile_config"
                                       title="ConversionWax Last Mile Configuration"
                                       sortOrder="90"/>
                         </resource>

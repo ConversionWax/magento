@@ -1,6 +1,6 @@
 <?php
 
-namespace Cwax\Banner\Block\Adminhtml\Widget\Type;
+namespace ConversionWax\Connector\Block\Adminhtml\Widget\Type;
 
 Class Textarea extends \Magento\Backend\Block\Template
 {

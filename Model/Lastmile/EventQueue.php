@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Model\Lastmile;
+namespace ConversionWax\Connector\Model\Lastmile;
 
-use Cwax\Banner\Api\ConsentResolverInterface;
-use Cwax\Banner\Api\Data\ConsentDecisionInterface;
-use Cwax\Banner\Model\Config;
-use Cwax\Banner\Model\Queue\MessagePublisher;
+use ConversionWax\Connector\Api\ConsentResolverInterface;
+use ConversionWax\Connector\Api\Data\ConsentDecisionInterface;
+use ConversionWax\Connector\Model\Config;
+use ConversionWax\Connector\Model\Queue\MessagePublisher;
 use Magento\Framework\App\Request\Http as HttpRequest;
 use Magento\Framework\App\RequestInterface;
 use Magento\Store\Model\StoreManagerInterface;
@@ -15,7 +15,7 @@ use Psr\Log\LoggerInterface;
 
 class EventQueue
 {
-    public const SDK_VERSION = 'magento-0.8.0';
+    public const SDK_VERSION = 'magento-1.0.0';
     private bool $sessionStartQueued = false;
     private ?ConsentDecisionInterface $consentDecision = null;
 
@@ -64,7 +64,7 @@ class EventQueue
         }
 
         // The consent decision mirrors the ConversionWax platform's own
-        // consentMode (Cwax\Banner\Api\ConsentResolverInterface) instead of
+        // consentMode (ConversionWax\Connector\Api\ConsentResolverInterface) instead of
         // a Magento-only gate. Storage must be checked, and denied, before
         // visitorContext->get() is ever called, so no cookie is minted
         // without it.

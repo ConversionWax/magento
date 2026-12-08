@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Model\Config\Backend;
+namespace ConversionWax\Connector\Test\Unit\Model\Config\Backend;
 
-use Cwax\Banner\Model\Config\Backend\IntegrationId;
+use ConversionWax\Connector\Model\Config\Backend\IntegrationId;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\TestFramework\Unit\Helper\ObjectManager;
 use PHPUnit\Framework\Attributes\DataProvider;

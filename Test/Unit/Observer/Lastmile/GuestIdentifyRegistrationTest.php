@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Observer\Lastmile;
+namespace ConversionWax\Connector\Test\Unit\Observer\Lastmile;
 
 use PHPUnit\Framework\TestCase;
 
@@ -13,8 +13,8 @@ use PHPUnit\Framework\TestCase;
  */
 class GuestIdentifyRegistrationTest extends TestCase
 {
-    private const QUOTE = 'Cwax\Banner\Observer\Lastmile\GuestQuoteEmailObserver';
-    private const NEWSLETTER = 'Cwax\Banner\Observer\Lastmile\NewsletterSubscriberObserver';
+    private const QUOTE = 'ConversionWax\Connector\Observer\Lastmile\GuestQuoteEmailObserver';
+    private const NEWSLETTER = 'ConversionWax\Connector\Observer\Lastmile\NewsletterSubscriberObserver';
 
     private function root(): string
     {
@@ -71,7 +71,7 @@ class GuestIdentifyRegistrationTest extends TestCase
             '/config/type[@name="Magento\Checkout\Api\GuestPaymentInformationManagementInterface"]/plugin'
         ) ?: [];
         $types = array_map(static fn ($plugin): string => ltrim((string) $plugin['type'], '\\'), $plugins);
-        $this->assertContains('Cwax\Banner\Plugin\Lastmile\GuestPaymentEmailPlugin', $types);
+        $this->assertContains('ConversionWax\Connector\Plugin\Lastmile\GuestPaymentEmailPlugin', $types);
     }
 
     public function testTheRecorderGetsALazyCheckoutSession(): void
@@ -80,7 +80,7 @@ class GuestIdentifyRegistrationTest extends TestCase
         $xml = simplexml_load_file($this->root() . '/etc/di.xml');
         $this->assertNotFalse($xml);
         $arguments = $xml->xpath(
-            '/config/type[@name="Cwax\Banner\Model\Lastmile\IdentifyRecorder"]/arguments'
+            '/config/type[@name="ConversionWax\Connector\Model\Lastmile\IdentifyRecorder"]/arguments'
             . '/argument[@name="checkoutSession"]'
         ) ?: [];
         $this->assertCount(1, $arguments);

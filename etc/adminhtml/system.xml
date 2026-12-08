@@ -14,7 +14,7 @@
                  showInStore="1">
             <label>Last Mile</label>
             <tab>conversionwax</tab>
-            <resource>Cwax_Banner::lastmile_config</resource>
+            <resource>ConversionWax_Connector::lastmile_config</resource>
             <group id="connection"
                    translate="label"
                    type="text"
@@ -56,7 +56,7 @@
                        showInWebsite="1"
                        showInStore="1">
                     <label>Integration ID</label>
-                    <backend_model>Cwax\Banner\Model\Config\Backend\IntegrationId</backend_model>
+                    <backend_model>ConversionWax\Connector\Model\Config\Backend\IntegrationId</backend_model>
                     <comment>Copy it from the Connect Magento step of this Magento install in ConversionWax. Until it is set, Magento adds no Last Mile tag to the storefront, so page and product views are not tracked. Cart, checkout, login and order events do not need it.</comment>
                     <depends>
                         <field id="enabled">1</field>
@@ -84,7 +84,7 @@
                        showInWebsite="1"
                        showInStore="1">
                     <label>Environment</label>
-                    <source_model>Cwax\Banner\Model\Config\Source\Environment</source_model>
+                    <source_model>ConversionWax\Connector\Model\Config\Source\Environment</source_model>
                     <comment>Use Production for live stores. Choose Staging only when ConversionWax support asks you to test against the ConversionWax staging service.</comment>
                     <depends>
                         <field id="enabled">1</field>

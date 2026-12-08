@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Model\Consent;
+namespace ConversionWax\Connector\Test\Unit\Model\Consent;
 
-use Cwax\Banner\Api\Data\ConsentDecisionInterface;
-use Cwax\Banner\Api\StoreConfigProviderInterface;
-use Cwax\Banner\Model\Consent\SnippetIdentityConsentResolver;
-use Cwax\Banner\Model\Lastmile\HeaderIdentity;
-use Cwax\Banner\Model\Lastmile\VisitorContext;
+use ConversionWax\Connector\Api\Data\ConsentDecisionInterface;
+use ConversionWax\Connector\Api\StoreConfigProviderInterface;
+use ConversionWax\Connector\Model\Consent\SnippetIdentityConsentResolver;
+use ConversionWax\Connector\Model\Lastmile\HeaderIdentity;
+use ConversionWax\Connector\Model\Lastmile\VisitorContext;
 use Magento\Framework\App\Request\Http;
 use Magento\Framework\Stdlib\CookieManagerInterface;
 use PHPUnit\Framework\MockObject\MockObject;

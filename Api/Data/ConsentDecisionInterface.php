@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Api\Data;
+namespace ConversionWax\Connector\Api\Data;
 
 interface ConsentDecisionInterface
 {

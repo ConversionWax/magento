@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Model\Lastmile;
+namespace ConversionWax\Connector\Model\Lastmile;
 
 /**
  * Credit memos refunded in this request and not yet saved. sales_order_creditmemo_refund fires once per

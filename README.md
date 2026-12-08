@@ -1,6 +1,6 @@
 # ConversionWax for Magento
 
-Magento 2 module `Cwax_Banner` provides the existing ConversionWax banner widget and the native
+Magento 2 module `ConversionWax_Connector` provides the existing ConversionWax banner widget and the native
 Last Mile server-event integration.
 
 ## Last Mile architecture
@@ -267,26 +267,37 @@ No and loads `lm.js` on that front end with this install's Website ID and Integr
 
 ## Install or upgrade
 
-The Composer package is `conversionwax/module-connector`. The Magento module name stays `Cwax_Banner`.
+The Composer package is `conversionwax/module-connector`. The Magento module name is `ConversionWax_Connector`.
 
 ```bash
 composer config repositories.conversionwax vcs https://github.com/ConversionWax/magento.git
-composer require conversionwax/module-connector:^0.8
+composer require conversionwax/module-connector:^1.0
 ```
 
 Before 0.8.0 the package was `cwax/banner`. To upgrade from it, remove the old name first. Do not run
-`setup:upgrade` between these two commands, and do not run `module:uninstall`: the module and its
-settings stay the same.
+`setup:upgrade` between these two commands, and do not run `module:uninstall`.
 
 ```bash
 composer remove cwax/banner
-composer require conversionwax/module-connector:^0.8
+composer require conversionwax/module-connector:^1.0
 ```
 
-A manual copy in `app/code/Cwax/Banner` also works. Then run:
+1.0.0 also renamed the Magento module from `Cwax_Banner` to `ConversionWax_Connector`. `setup:upgrade`
+moves widgets, widget placements, admin role permissions and the setup records to the new name.
+Settings, the connection token, queues and cookies do not change. Do these by hand:
+
+- Rename theme overrides from `app/design/**/Cwax_Banner/` to `ConversionWax_Connector/`.
+- A manual install: delete `app/code/Cwax/Banner` and copy the new version to
+  `app/code/ConversionWax/Connector`.
+- Custom `di.xml` or code that names a `Cwax\Banner` class: use `ConversionWax\Connector`.
+- A widget tag saved in a third-party extension's own table keeps the old name and renders nothing.
+  Replace `Cwax\Banner` with `ConversionWax\Connector` there.
+- If your deployment commits `app/etc/config.php`, run `setup:upgrade` locally and commit it.
+
+A manual copy in `app/code/ConversionWax/Connector` also works. Then run:
 
 ```bash
-bin/magento module:enable Cwax_Banner
+bin/magento module:enable ConversionWax_Connector
 bin/magento setup:upgrade
 bin/magento cache:flush
 ```
@@ -346,7 +357,7 @@ no `_cws`, and no server events (see below).
 cookies** (see "Views come from lm.js"), so under either consent mode nothing runs in the browser
 before that decision. A visitor who never clicks Allow is not tracked at all.
 
-On the server, a composite of small resolvers (`Cwax\Banner\Api\ConsentResolverInterface`, wired in
+On the server, a composite of small resolvers (`ConversionWax\Connector\Api\ConsentResolverInterface`, wired in
 `etc/di.xml`) decides whether a server commerce event may be sent. Each resolver either abstains,
 grants, or denies two named signals, `storage` (may `_cwid`/`_cws` be read or minted at all) and
 `measurement` (may an event be published to the queue). A signal is only ever `true` in the final
@@ -380,7 +391,7 @@ mirrors `lm.js`'s own behavior, and nothing in this module buffers events across
 around it.
 
 A third party (or a future ConversionWax module) adds its own resolver purely by declaring, in its
-own `di.xml`, the same `Cwax\Banner\Model\Consent\CompositeConsentResolver` array-argument node with
+own `di.xml`, the same `ConversionWax\Connector\Model\Consent\CompositeConsentResolver` array-argument node with
 one additional `<item>` - no edit to this module, no plugin, no preference override.
 
 There is no setting to disable consent checking entirely.

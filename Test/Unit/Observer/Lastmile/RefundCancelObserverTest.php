@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Observer\Lastmile;
+namespace ConversionWax\Connector\Test\Unit\Observer\Lastmile;
 
-use Cwax\Banner\Model\Lastmile\OrderEventQueue;
-use Cwax\Banner\Model\Lastmile\RefundMarker;
-use Cwax\Banner\Observer\Lastmile\CreditmemoRefundObserver;
-use Cwax\Banner\Observer\Lastmile\CreditmemoSaveObserver;
-use Cwax\Banner\Observer\Lastmile\OrderCancelObserver;
+use ConversionWax\Connector\Model\Lastmile\OrderEventQueue;
+use ConversionWax\Connector\Model\Lastmile\RefundMarker;
+use ConversionWax\Connector\Observer\Lastmile\CreditmemoRefundObserver;
+use ConversionWax\Connector\Observer\Lastmile\CreditmemoSaveObserver;
+use ConversionWax\Connector\Observer\Lastmile\OrderCancelObserver;
 use Magento\Framework\Event;
 use Magento\Framework\Event\Observer;
 use Magento\Sales\Model\Order;

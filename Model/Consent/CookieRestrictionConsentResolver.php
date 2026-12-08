@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Model\Consent;
+namespace ConversionWax\Connector\Model\Consent;
 
-use Cwax\Banner\Api\ConsentResolverInterface;
-use Cwax\Banner\Api\Data\ConsentDecisionInterface;
+use ConversionWax\Connector\Api\ConsentResolverInterface;
+use ConversionWax\Connector\Api\Data\ConsentDecisionInterface;
 use Magento\Cookie\Helper\Cookie as CookieHelper;
 
 class CookieRestrictionConsentResolver implements ConsentResolverInterface

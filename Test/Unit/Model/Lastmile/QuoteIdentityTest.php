@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Model\Lastmile;
+namespace ConversionWax\Connector\Test\Unit\Model\Lastmile;
 
-use Cwax\Banner\Model\Lastmile\QuoteIdentity;
-use Cwax\Banner\Model\Lastmile\VisitorContext;
+use ConversionWax\Connector\Model\Lastmile\QuoteIdentity;
+use ConversionWax\Connector\Model\Lastmile\VisitorContext;
 use Magento\Framework\DB\Adapter\AdapterInterface;
 use Magento\Quote\Model\Quote;
 use Magento\Quote\Model\ResourceModel\Quote as QuoteResource;

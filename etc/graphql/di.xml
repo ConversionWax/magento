@@ -6,10 +6,10 @@
          ShippingAddressManagementInterface: every quote save with items calls it (ShippingProcessor). -->
     <type name="Magento\QuoteGraphQl\Model\Cart\AssignShippingAddressToCart">
         <plugin name="cwax_lastmile_headless_checkout_start"
-                type="Cwax\Banner\Plugin\Lastmile\HeadlessCheckoutStartPlugin"/>
+                type="ConversionWax\Connector\Plugin\Lastmile\HeadlessCheckoutStartPlugin"/>
     </type>
     <type name="Magento\QuoteGraphQl\Model\Cart\AssignBillingAddressToCart">
         <plugin name="cwax_lastmile_headless_checkout_start"
-                type="Cwax\Banner\Plugin\Lastmile\HeadlessCheckoutStartPlugin"/>
+                type="ConversionWax\Connector\Plugin\Lastmile\HeadlessCheckoutStartPlugin"/>
     </type>
 </config>

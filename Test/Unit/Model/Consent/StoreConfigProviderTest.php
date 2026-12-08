@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Model\Consent;
+namespace ConversionWax\Connector\Test\Unit\Model\Consent;
 
-use Cwax\Banner\Api\StoreConfigProviderInterface;
-use Cwax\Banner\Model\Config;
-use Cwax\Banner\Model\Consent\ConsentConfigCacheType;
-use Cwax\Banner\Model\Consent\StoreConfigProvider;
+use ConversionWax\Connector\Api\StoreConfigProviderInterface;
+use ConversionWax\Connector\Model\Config;
+use ConversionWax\Connector\Model\Consent\ConsentConfigCacheType;
+use ConversionWax\Connector\Model\Consent\StoreConfigProvider;
 use Magento\Framework\HTTP\Client\Curl;
 use Magento\Framework\HTTP\Client\CurlFactory;
 use Magento\Framework\Serialize\Serializer\Json;

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Model\Consent;
+namespace ConversionWax\Connector\Test\Unit\Model\Consent;
 
-use Cwax\Banner\Api\Data\ConsentDecisionInterface;
-use Cwax\Banner\Model\Consent\CookieRestrictionConsentResolver;
+use ConversionWax\Connector\Api\Data\ConsentDecisionInterface;
+use ConversionWax\Connector\Model\Consent\CookieRestrictionConsentResolver;
 use Magento\Cookie\Helper\Cookie as CookieHelper;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

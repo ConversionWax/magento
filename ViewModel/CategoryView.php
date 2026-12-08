@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\ViewModel;
+namespace ConversionWax\Connector\ViewModel;
 
-use Cwax\Banner\Model\Config;
+use ConversionWax\Connector\Model\Config;
 use Magento\Catalog\Helper\Data as CatalogHelper;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
 use Magento\Store\Model\StoreManagerInterface;

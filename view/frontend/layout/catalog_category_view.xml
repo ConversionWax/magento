@@ -4,7 +4,7 @@
         <!-- The lm.js block names the page's category with cw.push(['context', ...]). -->
         <referenceBlock name="cwax.lastmile">
             <arguments>
-                <argument name="category_view" xsi:type="object">Cwax\Banner\ViewModel\CategoryView</argument>
+                <argument name="category_view" xsi:type="object">ConversionWax\Connector\ViewModel\CategoryView</argument>
             </arguments>
         </referenceBlock>
     </body>

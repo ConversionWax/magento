@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Fpc;
+namespace ConversionWax\Connector\Test\Unit\Fpc;
 
-use Cwax\Banner\ViewModel\CartData;
+use ConversionWax\Connector\ViewModel\CartData;
 use Magento\Framework\View\Element\Template;
 use Magento\Framework\View\Helper\SecureHtmlRenderer;
 use PHPUnit\Framework\TestCase;

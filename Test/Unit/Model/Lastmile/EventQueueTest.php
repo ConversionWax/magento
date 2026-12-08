@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Model\Lastmile;
+namespace ConversionWax\Connector\Test\Unit\Model\Lastmile;
 
-use Cwax\Banner\Api\ConsentResolverInterface;
-use Cwax\Banner\Api\Data\ConsentDecisionInterface;
-use Cwax\Banner\Model\Config;
-use Cwax\Banner\Model\Consent\ConsentDecision;
-use Cwax\Banner\Model\Lastmile\EventQueue;
-use Cwax\Banner\Model\Lastmile\StoreUrl;
-use Cwax\Banner\Model\Lastmile\VisitorContext;
-use Cwax\Banner\Model\Queue\MessagePublisher;
+use ConversionWax\Connector\Api\ConsentResolverInterface;
+use ConversionWax\Connector\Api\Data\ConsentDecisionInterface;
+use ConversionWax\Connector\Model\Config;
+use ConversionWax\Connector\Model\Consent\ConsentDecision;
+use ConversionWax\Connector\Model\Lastmile\EventQueue;
+use ConversionWax\Connector\Model\Lastmile\StoreUrl;
+use ConversionWax\Connector\Model\Lastmile\VisitorContext;
+use ConversionWax\Connector\Model\Queue\MessagePublisher;
 use Magento\Framework\App\Request\Http;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Webapi\Rest\Request as RestRequest;

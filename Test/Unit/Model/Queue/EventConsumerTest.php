@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Test\Unit\Model\Queue;
+namespace ConversionWax\Connector\Test\Unit\Model\Queue;
 
-use Cwax\Banner\Model\Config;
-use Cwax\Banner\Model\Lastmile\StoreUrl;
-use Cwax\Banner\Model\Queue\EventConsumer;
-use Cwax\Banner\Model\Queue\MessagePublisher;
+use ConversionWax\Connector\Model\Config;
+use ConversionWax\Connector\Model\Lastmile\StoreUrl;
+use ConversionWax\Connector\Model\Queue\EventConsumer;
+use ConversionWax\Connector\Model\Queue\MessagePublisher;
 use Magento\Framework\HTTP\Client\Curl;
 use Magento\Framework\HTTP\Client\CurlFactory;
 use Magento\Store\Model\Store;

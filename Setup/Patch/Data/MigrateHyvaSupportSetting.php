@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cwax\Banner\Setup\Patch\Data;
+namespace ConversionWax\Connector\Setup\Patch\Data;
 
 use Magento\Framework\Setup\ModuleDataSetupInterface;
 use Magento\Framework\Setup\Patch\DataPatchInterface;
@@ -156,6 +156,7 @@ class MigrateHyvaSupportSetting implements DataPatchInterface
      */
     public function getAliases()
     {
-        return [];
+        // The class name before 1.0.0, so a store that already ran this patch does not run it again.
+        return ['Cwax\\Banner\\Setup\\Patch\\Data\\MigrateHyvaSupportSetting'];
     }
 }
