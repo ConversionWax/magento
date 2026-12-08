@@ -6,10 +6,12 @@ namespace ConversionWax\Connector\Observer\Lastmile;
 
 use ConversionWax\Connector\Model\Lastmile\EmailHasher;
 use ConversionWax\Connector\Model\Lastmile\EventQueue;
+use ConversionWax\Connector\Model\Lastmile\OrderNetSales;
 use ConversionWax\Connector\Model\Lastmile\QuoteIdentity;
 use Magento\Framework\App\State;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
+use Magento\Sales\Api\Data\OrderInterface;
 use Psr\Log\LoggerInterface;
 
 class PurchaseObserver implements ObserverInterface
@@ -22,7 +24,8 @@ class PurchaseObserver implements ObserverInterface
         private readonly State $appState,
         private readonly EmailHasher $emailHasher,
         private readonly LoggerInterface $logger,
-        private readonly QuoteIdentity $quoteIdentity
+        private readonly QuoteIdentity $quoteIdentity,
+        private readonly OrderNetSales $netSales
     ) {
     }
 
@@ -93,6 +96,11 @@ class PurchaseObserver implements ObserverInterface
             'taxAmount' => $this->amount($order->getTaxAmount()),
             'shippingAmount' => $this->amount($order->getShippingAmount()),
         ];
+        // Net sales of the placed order (products after discount, before tax and shipping), the same rule
+        // as the refund and cancel events. Without it the order shows "No net amount" until it is refunded.
+        if ($order instanceof OrderInterface) {
+            $amounts['netSalesAmount'] = $this->netSales->netAfterChange($order);
+        }
         foreach ($amounts as $key => $amount) {
             if ($amount !== null) {
                 $attributes[$key] = $amount;

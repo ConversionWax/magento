@@ -76,8 +76,9 @@ store view config decides whether they are sent.
 - `eventId` is `refund-<credit memo entity ID>` or `cancel-<order increment ID>`, so a retry is
   deduplicated.
 - An error never stops the refund or the cancel. It is logged.
-- The `purchase` event does not carry `netSalesAmount`, so an order that is not refunded or canceled
-  still shows "No net amount" in ConversionWax reports.
+- Since 1.1.1 the `purchase` event also carries `netSalesAmount`: the placed order's subtotal minus its
+  discount, before tax and shipping, by the same rule. Orders placed with an older version show "No net
+  amount" in ConversionWax reports until they are refunded or canceled.
 
 ### Views come from lm.js
 

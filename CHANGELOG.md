@@ -2,14 +2,17 @@
 
 ## 1.1.1 (2026-12-08)
 
+- New: the `purchase` event carries `netSalesAmount`, the order subtotal minus its discount, before tax
+  and shipping (the rule of the refund and cancel events). Reports then show net sales for every new
+  order, not "No net amount" until a refund. Orders sent by an older version keep no net amount.
 - Changed: the admin no longer says "Last Mile". The settings section is now Stores > Configuration >
   ConversionWax > Tracking, the storefront setting is Load tracking on Magento storefront, and the
   admin role resource is ConversionWax Tracking Configuration. Labels and help text only.
 - Unchanged: the section id `conversionwax_lastmile`, every config path and saved value, the ACL
   resource id `ConversionWax_Connector::lastmile_config` (role grants stay), the queue and consumer
   names `conversionwax.lastmile.*`, and the `lm.js` URLs.
-- Upgrade: `composer require conversionwax/module-connector:^1.1`, then `bin/magento cache:flush`. No
-  database change.
+- Upgrade: `composer require conversionwax/module-connector:^1.1`, then `bin/magento setup:upgrade`,
+  `bin/magento setup:di:compile` in production mode, and `bin/magento cache:flush`. No database change.
 
 ## 1.1.0 (2026-12-08)
 
