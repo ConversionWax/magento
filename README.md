@@ -271,7 +271,7 @@ The Composer package is `conversionwax/module-connector`. The Magento module nam
 
 ```bash
 composer config repositories.conversionwax vcs https://github.com/ConversionWax/magento.git
-composer require conversionwax/module-connector:^0.9
+composer require conversionwax/module-connector:^1.0
 ```
 
 Before 0.8.0 the package was `cwax/banner`. To upgrade from it, remove the old name first. Do not run
@@ -279,10 +279,10 @@ Before 0.8.0 the package was `cwax/banner`. To upgrade from it, remove the old n
 
 ```bash
 composer remove cwax/banner
-composer require conversionwax/module-connector:^0.9
+composer require conversionwax/module-connector:^1.0
 ```
 
-0.9.0 also renamed the Magento module from `Cwax_Banner` to `ConversionWax_Connector`. `setup:upgrade`
+1.0.0 also renamed the Magento module from `Cwax_Banner` to `ConversionWax_Connector`. `setup:upgrade`
 moves widgets, widget placements, admin role permissions and the setup records to the new name.
 Settings, the connection token, queues and cookies do not change. Do these by hand:
 

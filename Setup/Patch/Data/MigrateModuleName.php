@@ -9,7 +9,7 @@ use Magento\Framework\Setup\ModuleDataSetupInterface;
 use Magento\Framework\Setup\Patch\DataPatchInterface;
 
 /**
- * 0.9.0 renamed the module from Cwax_Banner (Cwax\Banner) to ConversionWax_Connector. Rewrites the old name
+ * 1.0.0 renamed the module from Cwax_Banner (Cwax\Banner) to ConversionWax_Connector. Rewrites the old name
  * where a store keeps it: widgets, widget placements, content with widget directives, admin role rules.
  */
 class MigrateModuleName implements DataPatchInterface

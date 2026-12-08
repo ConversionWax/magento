@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.9.0
+## 1.0.0 (2026-12-08)
 
 - Changed: the Magento module is now `ConversionWax_Connector` (was `Cwax_Banner`) and the PHP
   namespace is `ConversionWax\Connector` (was `Cwax\Banner`). Needs `setup:upgrade`.

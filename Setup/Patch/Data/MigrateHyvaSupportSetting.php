@@ -156,7 +156,7 @@ class MigrateHyvaSupportSetting implements DataPatchInterface
      */
     public function getAliases()
     {
-        // The class name before 0.9.0, so a store that already ran this patch does not run it again.
+        // The class name before 1.0.0, so a store that already ran this patch does not run it again.
         return ['Cwax\\Banner\\Setup\\Patch\\Data\\MigrateHyvaSupportSetting'];
     }
 }
