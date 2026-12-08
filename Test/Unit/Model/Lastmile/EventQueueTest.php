@@ -256,9 +256,11 @@ class EventQueueTest extends TestCase
             'discountAmount' => '12.5',
             'taxAmount' => '0',
             'shippingAmount' => '0',
+            'netSalesAmount' => '0',
         ]);
 
         $this->assertSame('0', $event['grossAmount']);
+        $this->assertSame('0', $event['netSalesAmount']);
         $this->assertSame('12.5', $event['subtotalAmount']);
         $this->assertSame('12.5', $event['discountAmount']);
         $this->assertSame('0', $event['taxAmount']);

@@ -6,11 +6,13 @@ namespace ConversionWax\Connector\Test\Unit\Observer\Lastmile;
 
 use ConversionWax\Connector\Model\Lastmile\EmailHasher;
 use ConversionWax\Connector\Model\Lastmile\EventQueue;
+use ConversionWax\Connector\Model\Lastmile\OrderNetSales;
 use ConversionWax\Connector\Model\Lastmile\QuoteIdentity;
 use ConversionWax\Connector\Observer\Lastmile\PurchaseObserver;
 use Magento\Framework\App\State;
 use Magento\Framework\Event;
 use Magento\Framework\Event\Observer;
+use Magento\Sales\Api\Data\OrderInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -35,6 +37,35 @@ class PurchaseObserverTest extends TestCase
         foreach (['grossAmount', 'subtotalAmount', 'discountAmount', 'taxAmount', 'shippingAmount'] as $key) {
             $this->assertMatchesRegularExpression(self::AMOUNT_PATTERN, $captured[$key]);
         }
+    }
+
+    /** A placed order's net sales: products after discount, before tax and shipping (the Shopify current_subtotal_price). */
+    public function testSendsNetSalesOfThePlacedOrder(): void
+    {
+        $order = $this->createMock(OrderInterface::class);
+        $order->method('getIncrementId')->willReturn('51300655198');
+        $order->method('getGrandTotal')->willReturn(141.55);
+        $order->method('getOrderCurrencyCode')->willReturn('usd');
+        $order->method('getSubtotal')->willReturn(149.0);
+        $order->method('getDiscountAmount')->willReturn(-7.45);
+        $order->method('getTaxAmount')->willReturn(0.0);
+        $order->method('getShippingAmount')->willReturn(0.0);
+
+        $captured = $this->runObserver($order);
+
+        $this->assertSame('141.55', $captured['netSalesAmount']);
+        $this->assertMatchesRegularExpression(self::AMOUNT_PATTERN, $captured['netSalesAmount']);
+    }
+
+    public function testAnOrderWithoutASubtotalSendsNoNetSales(): void
+    {
+        $order = $this->createMock(OrderInterface::class);
+        $order->method('getIncrementId')->willReturn('000000043');
+        $order->method('getGrandTotal')->willReturn(20.0);
+        $order->method('getOrderCurrencyCode')->willReturn('usd');
+        $order->method('getSubtotal')->willReturn(null);
+
+        $this->assertArrayNotHasKey('netSalesAmount', $this->runObserver($order));
     }
 
     public function testNullGettersAreOmitted(): void
@@ -290,7 +321,8 @@ class PurchaseObserverTest extends TestCase
             $state,
             $hasher,
             $this->createMock(LoggerInterface::class),
-            $this->createStub(QuoteIdentity::class)
+            $this->createStub(QuoteIdentity::class),
+            new OrderNetSales()
         ))->execute($observer);
 
         return $captured;
@@ -329,7 +361,8 @@ class PurchaseObserverTest extends TestCase
             $state,
             $this->createStub(EmailHasher::class),
             $this->createMock(LoggerInterface::class),
-            $quoteIdentity
+            $quoteIdentity,
+            new OrderNetSales()
         ))->execute(new Observer(['event' => new Event(['order' => $order, 'quote' => $quote])]));
 
         $this->assertSame(['adopt', 'enqueue'], $calls);

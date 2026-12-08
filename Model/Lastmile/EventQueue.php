@@ -104,6 +104,7 @@ class EventQueue
             'discountAmount' => $attributes['discountAmount'] ?? null,
             'taxAmount' => $attributes['taxAmount'] ?? null,
             'shippingAmount' => $attributes['shippingAmount'] ?? null,
+            'netSalesAmount' => $attributes['netSalesAmount'] ?? null,
             // CWTASKS-128: product lines and coupon codes of a purchase (lists, never empty).
             'lineItems' => $attributes['lineItems'] ?? null,
             'discountCodes' => $attributes['discountCodes'] ?? null,

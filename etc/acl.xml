@@ -8,7 +8,7 @@
                     <resource id="Magento_Backend::stores_settings">
                         <resource id="Magento_Config::config">
                             <resource id="ConversionWax_Connector::lastmile_config"
-                                      title="ConversionWax Last Mile Configuration"
+                                      title="ConversionWax Tracking Configuration"
                                       sortOrder="90"/>
                         </resource>
                     </resource>

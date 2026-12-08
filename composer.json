@@ -1,9 +1,9 @@
 {
   "name": "conversionwax/module-connector",
-  "description": "ConversionWax for Magento 2: personalized content widget and Last Mile commerce events",
+  "description": "ConversionWax for Magento 2: personalized content widget and commerce event tracking",
   "type": "magento2-module",
   "license": "proprietary",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "require": {
     "php": "^8.1",
     "ext-curl": "*",
