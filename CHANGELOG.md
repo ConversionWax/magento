@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.1 (2026-12-08)
+
+- Changed: the admin no longer says "Last Mile". The settings section is now Stores > Configuration >
+  ConversionWax > Tracking, the storefront setting is Load tracking on Magento storefront, and the
+  admin role resource is ConversionWax Tracking Configuration. Labels and help text only.
+- Unchanged: the section id `conversionwax_lastmile`, every config path and saved value, the ACL
+  resource id `ConversionWax_Connector::lastmile_config` (role grants stay), the queue and consumer
+  names `conversionwax.lastmile.*`, and the `lm.js` URLs.
+- Upgrade: `composer require conversionwax/module-connector:^1.1`, then `bin/magento cache:flush`. No
+  database change.
+
 ## 1.1.0 (2026-12-08)
 
 - New: the entry URL of a session that Magento starts also keeps `dclid`, `rdt_cid`, `gad_source`,

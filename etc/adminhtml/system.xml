@@ -12,7 +12,7 @@
                  showInDefault="1"
                  showInWebsite="1"
                  showInStore="1">
-            <label>Last Mile</label>
+            <label>Tracking</label>
             <tab>conversionwax</tab>
             <resource>ConversionWax_Connector::lastmile_config</resource>
             <group id="connection"
@@ -43,7 +43,7 @@
                        showInStore="1">
                     <label>ConversionWax Website ID</label>
                     <validate>required-entry validate-length minimum-length-36 maximum-length-36</validate>
-                    <comment>Copy the 36-character Website ID from Last Mile tracking settings in ConversionWax. A value of the wrong length is rejected at save time; this catches a truncated or partial paste, but it cannot confirm the ID matches the intended website.</comment>
+                    <comment>Copy the 36-character Website ID from the Connect Magento step of this Magento install in ConversionWax. A value of the wrong length is rejected at save time; this catches a truncated or partial paste, but it cannot confirm the ID matches the intended website.</comment>
                     <depends>
                         <field id="enabled">1</field>
                     </depends>
@@ -57,7 +57,7 @@
                        showInStore="1">
                     <label>Integration ID</label>
                     <backend_model>ConversionWax\Connector\Model\Config\Backend\IntegrationId</backend_model>
-                    <comment>Copy it from the Connect Magento step of this Magento install in ConversionWax. Until it is set, Magento adds no Last Mile tag to the storefront, so page and product views are not tracked. Cart, checkout, login and order events do not need it.</comment>
+                    <comment>Copy it from the Connect Magento step of this Magento install in ConversionWax. Until it is set, Magento adds no tracking tag to the storefront, so page and product views are not tracked. Cart, checkout, login and order events do not need it.</comment>
                     <depends>
                         <field id="enabled">1</field>
                     </depends>
@@ -97,9 +97,9 @@
                        showInDefault="1"
                        showInWebsite="1"
                        showInStore="1">
-                    <label>Load Last Mile on Magento storefront</label>
+                    <label>Load tracking on Magento storefront</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                    <comment>Yes adds the Last Mile browser snippet (lm.js) to every storefront page, on Luma and Hyva themes, for page and product views. Choose No only when another front end (for example a headless storefront) already loads its own lm.js for this website. Cart, checkout, login and order events are sent either way. Flush the cache after you change this.</comment>
+                    <comment>Yes adds the ConversionWax browser snippet (lm.js) to every storefront page, on Luma and Hyva themes, for page and product views. Choose No only when another front end (for example a headless storefront) already loads its own lm.js for this website. Cart, checkout, login and order events are sent either way. Flush the cache after you change this.</comment>
                     <depends>
                         <field id="enabled">1</field>
                     </depends>

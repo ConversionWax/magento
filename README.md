@@ -1,7 +1,7 @@
 # ConversionWax for Magento
 
 Magento 2 module `ConversionWax_Connector` provides the existing ConversionWax banner widget and the native
-Last Mile server-event integration.
+server-event tracking integration.
 
 ## Last Mile architecture
 
@@ -77,7 +77,7 @@ store view config decides whether they are sent.
   deduplicated.
 - An error never stops the refund or the cancel. It is logged.
 - The `purchase` event does not carry `netSalesAmount`, so an order that is not refunded or canceled
-  still shows "No net amount" in Last Mile.
+  still shows "No net amount" in ConversionWax reports.
 
 ### Views come from lm.js
 
@@ -156,7 +156,7 @@ Two more sources send `identify`, with the same email hash as login (EmailHasher
 ## Goals
 
 A goal is a store action that is not an order, like a newsletter signup, a contact form, a quote
-request or an account created. Magento stores have the same goals as every other Last Mile
+request or an account created. Magento stores have the same goals as every other ConversionWax
 website. The module adds no goal code and has no goal setting: goals come from `lm.js`, which the
 module already loads ("Views come from lm.js").
 
@@ -208,8 +208,8 @@ In a Hyva Alpine component: `@click="(window.cw = window.cw || []).push(['track'
 
 ### Make it a goal
 
-After the first event arrives (about 10 minutes), open the website's Last Mile settings in
-ConversionWax and find **Goals**. The event name is in the list of events seen in the last 30 days.
+After the first event arrives (about 10 minutes), open the website in ConversionWax and go
+to Settings > **Goals**. The event name is in the list of events seen in the last 30 days.
 Mark it as a goal, give it a label and, if you want, a value. For a page goal, choose **A visitor
 views a page** and enter the page path. A website can have up to 20 goals.
 
@@ -240,7 +240,7 @@ The module has no private-content section, no `_cwms` cookie and no visitor-sync
 
 ## Headless storefronts
 
-Since 0.7.0. A store with its own front end (PWA Studio, Next.js) sets **Load Last Mile on Magento storefront** to
+Since 0.7.0. A store with its own front end (PWA Studio, Next.js) sets **Load tracking on Magento storefront** to
 No and loads `lm.js` on that front end with this install's Website ID and Integration ID. Full guide:
 `docs/install-magento-headless.md` in the conversionwax_lastmile repo.
 
@@ -309,16 +309,16 @@ The package requires PHP 8.1 or later and Magento 2.4.
 
 ## Connect a site
 
-1. In ConversionWax, open the website's Last Mile settings and add a Magento install under
+1. In ConversionWax, open the website and add a Magento install under Settings >
    Integrations.
 2. The install's Connect Magento step lists every setting under the name Magento Admin uses:
    ConversionWax Website ID, Integration ID and Connection Token. Generate the token there and
    copy it immediately (it is shown once).
-3. In Magento Admin, open Stores > Configuration > ConversionWax > Last Mile.
+3. In Magento Admin, open Stores > Configuration > ConversionWax > Tracking.
 4. Set Enabled to Yes and enter the ConversionWax Website ID, Integration ID and Connection Token.
 5. Leave Environment on Production. Choose Staging only to test against the ConversionWax staging
    service.
-6. Leave Load Last Mile on Magento storefront on Yes, unless another front end already loads its
+6. Leave Load tracking on Magento storefront on Yes, unless another front end already loads its
    own `lm.js` for this website. Flush the cache.
 
 Settings (all can be set per store view):
@@ -331,7 +331,7 @@ Settings (all can be set per store view):
 - **Connection Token.** Authenticates server events and the consent mode lookup. Stored encrypted.
 - **Environment.** Production or Staging. Each maps to a fixed collector host and `lm.js` URL in the
   module; no URL is a setting.
-- **Load Last Mile on Magento storefront** (default Yes). One switch for Luma and Hyva. No means
+- **Load tracking on Magento storefront** (default Yes). One switch for Luma and Hyva. No means
   another front end (for example a headless storefront) runs its own `lm.js`: the module adds no tag
   and no browser script, and keeps sending server commerce events.
 
