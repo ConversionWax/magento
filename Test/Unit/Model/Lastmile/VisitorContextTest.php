@@ -476,10 +476,69 @@ class VisitorContextTest extends TestCase
         $url = $context['entryUrl'];
         $this->assertLessThanOrEqual(2048, strlen($url));
         $this->assertStringContainsString('utm_source=' . str_repeat('x', 200), $url);
-        $this->assertStringNotContainsString('gclid', $url);
+        $this->assertStringContainsString('gclid=late', $url);
         foreach (explode('&', substr($url, strlen('/p?'))) as $pair) {
-            $this->assertSame(200, strlen(explode('=', $pair, 2)[1]), 'no value is cut');
+            [$name, $value] = explode('=', $pair, 2);
+            $this->assertSame($name === 'gclid' ? 4 : 200, strlen($value), 'no value is cut');
         }
+    }
+
+    public function testALongCampaignNameIsKeptForTheClassifier(): void
+    {
+        $this->jar = [];
+        $campaign = str_repeat('c', 250);
+
+        $context = $this->context(server: [
+            'HTTP_HOST' => 'shop.test',
+            'HTTP_REFERER' => 'https://shop.test/p?utm_source=google&utm_campaign=' . $campaign . '&gclid=g1',
+        ])->get();
+
+        $this->assertSame('/p?utm_source=google&utm_campaign=' . $campaign . '&gclid=g1', $context['entryUrl']);
+    }
+
+    public function testAClickIdIsKeptFirstWhenLongParametersComeBeforeIt(): void
+    {
+        $this->jar = [];
+        $values = [];
+        foreach (['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'utm_a', 'utm_b', 'utm_c', 'utm_d', 'utm_e'] as $name) {
+            $values[$name] = str_repeat('x', 200);
+        }
+
+        $context = $this->context(server: [
+            'HTTP_HOST' => 'shop.test',
+            'HTTP_REFERER' => 'https://shop.test/p?' . http_build_query($values) . '&gclid=late',
+        ])->get();
+
+        $url = $context['entryUrl'];
+        $this->assertLessThanOrEqual(2048, strlen($url));
+        $this->assertStringEndsWith('&gclid=late', $url);
+        $this->assertStringContainsString('utm_campaign=' . str_repeat('x', 200), $url);
+        $this->assertStringNotContainsString('utm_e=', $url);
+    }
+
+    public function testARefererOverTheReadLimitLosesOnlyItsLastPartialParameter(): void
+    {
+        $this->jar = [];
+        $referer = 'https://shop.test/p?gclid=g1&key=' . str_repeat('k', 8100) . '&fbclid=' . str_repeat('f', 150);
+
+        $context = $this->context(server: [
+            'HTTP_HOST' => 'shop.test',
+            'HTTP_REFERER' => $referer,
+        ])->get();
+
+        $this->assertSame('/p?gclid=g1', $context['entryUrl']);
+    }
+
+    public function testTheEntryKeepsEveryAdClickId(): void
+    {
+        $this->jar = [];
+
+        $context = $this->context(server: [
+            'HTTP_HOST' => 'shop.test',
+            'HTTP_REFERER' => 'https://shop.test/sale?rdt_cid=r1&dclid=d1&ScCid=s1&ttclid=t1&token=secret',
+        ])->get();
+
+        $this->assertSame('/sale?rdt_cid=r1&dclid=d1&ScCid=s1&ttclid=t1', $context['entryUrl']);
     }
 
     public function testTheRefererHostIsComparedWithoutThePort(): void

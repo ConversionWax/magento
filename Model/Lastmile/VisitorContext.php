@@ -50,6 +50,8 @@ class VisitorContext
         'twclid', 'rdt_cid',
     ];
     private const ALLOWED_AD_PARAMS = ['gad_source', 'gad_campaignid', 'pp'];
+    /** The classifier reads these three (lastmile classify.ts classifyArrival); kept whole at any length. */
+    private const CLASSIFIER_UTM_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign'];
     /** Same limits as the collector (lastmile-lib adParams.ts). */
     private const MAX_AD_PARAM_VALUE_LENGTH = 200;
     private const MAX_AD_PARAMS = 20;
@@ -497,7 +499,11 @@ class VisitorContext
     {
         $referer = $this->request->getServer('HTTP_REFERER');
         // Not cut to 2048 here: the sanitizer limits each value, and a cut Referer could leave a partial click id.
-        $page = is_string($referer) ? substr($referer, 0, 8192) : '';
+        // Over 8192 characters the cut goes back to the last whole parameter (browsers send at most 4096).
+        $page = is_string($referer) ? $referer : '';
+        if (strlen($page) > 8192) {
+            $page = substr($page, 0, (int) strrpos(substr($page, 0, 8192), '&'));
+        }
         if ($this->isAbsoluteHttpUrl($page) && $this->isStoreUrl($page)) {
             return ['url' => $this->sanitizeEntryUrl($page), 'referrer' => null];
         }
@@ -546,30 +552,45 @@ class VisitorContext
         if (isset($parts['query']) && $parts['query'] !== '') {
             parse_str($parts['query'], $params);
             $allowed = [];
+            $priority = [];
             foreach ($params as $key => $value) {
-                // A value is kept whole or dropped, never cut: a partly cut click id is a wrong click id.
-                if (!is_string($value) || strlen($value) > self::MAX_AD_PARAM_VALUE_LENGTH) {
+                if (!is_string($value)) {
                     continue;
                 }
                 $lowerKey = strtolower((string) $key);
-                if (str_starts_with($lowerKey, 'utm_')
-                    || in_array($lowerKey, self::ALLOWED_ATTRIBUTION_CLICK_IDS, true)
-                    || in_array($lowerKey, self::ALLOWED_AD_PARAMS, true)
-                ) {
-                    $allowed[$key] = $value;
+                if (in_array($lowerKey, self::ALLOWED_ATTRIBUTION_CLICK_IDS, true)) {
+                    $rank = 0;
+                } elseif (in_array($lowerKey, self::CLASSIFIER_UTM_PARAMS, true)) {
+                    $rank = 1;
+                } elseif (str_starts_with($lowerKey, 'utm_') || in_array($lowerKey, self::ALLOWED_AD_PARAMS, true)) {
+                    $rank = 2;
+                } else {
+                    continue;
                 }
-                if (count($allowed) >= self::MAX_AD_PARAMS) {
-                    break;
+                // A click id or ad parameter over the collector limit is dropped, never cut: a partly cut click
+                // id is a wrong click id. utm_source, utm_medium and utm_campaign feed the classifier and stay whole.
+                if ($rank !== 1 && strlen($value) > self::MAX_AD_PARAM_VALUE_LENGTH) {
+                    continue;
                 }
+                $allowed[$key] = $value;
+                $priority[$key] = $rank;
             }
-            // Over the total limit: drop whole parameters from the end, never characters.
-            while ($allowed !== []) {
-                $query = '?' . http_build_query($allowed);
-                if (strlen($path . $query) <= 2048) {
-                    break;
+            // Over a limit, whole parameters go, never characters: the last one of the lowest priority first,
+            // so the click ids stay longest.
+            while ($allowed !== []
+                && (count($allowed) > self::MAX_AD_PARAMS
+                    || strlen($path . '?' . http_build_query($allowed)) > 2048)
+            ) {
+                $drop = null;
+                foreach ($priority as $key => $rank) {
+                    if ($drop === null || $rank >= $priority[$drop]) {
+                        $drop = $key;
+                    }
                 }
-                array_pop($allowed);
-                $query = '';
+                unset($allowed[$drop], $priority[$drop]);
+            }
+            if ($allowed !== []) {
+                $query = '?' . http_build_query($allowed);
             }
         }
 
