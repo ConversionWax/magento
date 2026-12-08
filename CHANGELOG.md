@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 (2026-12-08)
+
+- Changed: the Composer package is now `conversionwax/module-connector` (was `cwax/banner`). The module
+  name `Cwax_Banner`, the PHP namespace and all settings are unchanged.
+- Upgrade: `composer remove cwax/banner`, then `composer require conversionwax/module-connector:^0.8`,
+  then `bin/magento setup:upgrade` and `bin/magento cache:flush`. `composer update` alone does not move
+  to the new name.
+
 ## 0.7.0 (2026-12-01)
 
 - New: server commerce events read the visitor and session ids from the `X-Cwax-Visitor-Id` and
