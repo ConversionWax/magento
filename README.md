@@ -267,7 +267,23 @@ No and loads `lm.js` on that front end with this install's Website ID and Integr
 
 ## Install or upgrade
 
-Install this package in `app/code/Cwax/Banner` or through Composer, then run:
+The Composer package is `conversionwax/module-connector`. The Magento module name stays `Cwax_Banner`.
+
+```bash
+composer config repositories.conversionwax vcs https://github.com/ConversionWax/magento.git
+composer require conversionwax/module-connector:^0.8
+```
+
+Before 0.8.0 the package was `cwax/banner`. To upgrade from it, remove the old name first. Do not run
+`setup:upgrade` between these two commands, and do not run `module:uninstall`: the module and its
+settings stay the same.
+
+```bash
+composer remove cwax/banner
+composer require conversionwax/module-connector:^0.8
+```
+
+A manual copy in `app/code/Cwax/Banner` also works. Then run:
 
 ```bash
 bin/magento module:enable Cwax_Banner
