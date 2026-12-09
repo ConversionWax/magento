@@ -12,7 +12,7 @@
   email is written to a log.
 - Upgrade: `composer require conversionwax/module-connector:^1.2`, then `bin/magento setup:upgrade`,
   `bin/magento setup:di:compile` in production mode (EventQueue has a new constructor argument), and
-  `bin/magento cache:flush`. No database change. Needs a collector that answers `customerIdentity`; an
+  `bin/magento cache:flush`. No database change. The config cache key is new (`cwax_banner_store_config_v2_`), so a downgrade never reads the new value. Events now report `magento-1.2.0`. Needs a collector that answers `customerIdentity`; an
   older one reads as off.
 
 ## 1.1.1 (2026-12-08)

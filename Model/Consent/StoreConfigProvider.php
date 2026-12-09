@@ -12,7 +12,7 @@ use Psr\Log\LoggerInterface;
 
 class StoreConfigProvider implements StoreConfigProviderInterface
 {
-    private const CACHE_KEY_PREFIX = 'cwax_banner_consent_mode_';
+    private const CACHE_KEY_PREFIX = 'cwax_banner_store_config_v2_';
     private const SUCCESS_CACHE_LIFETIME = 300;
     private const NEGATIVE_CACHE_LIFETIME = 30;
     private const UNRESOLVED_SENTINEL = '__unresolved__';

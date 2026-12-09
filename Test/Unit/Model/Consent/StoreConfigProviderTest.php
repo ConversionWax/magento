@@ -48,7 +48,7 @@ class StoreConfigProviderTest extends TestCase
         $this->assertSame(
             [[
                 '{"consentMode":"wait_for_consent","customerIdentity":false}',
-                'cwax_banner_consent_mode_' . self::WEBSITE_ID,
+                'cwax_banner_store_config_v2_' . self::WEBSITE_ID,
                 300,
             ]],
             $this->saved
@@ -77,7 +77,7 @@ class StoreConfigProviderTest extends TestCase
     public function testFailuresResolveToNullAndAreNegativelyCached(int $status, string $body): void
     {
         $this->assertNull($this->provider($status, $body)->getConsentMode(1));
-        $this->assertSame([['__unresolved__', 'cwax_banner_consent_mode_' . self::WEBSITE_ID, 30]], $this->saved);
+        $this->assertSame([['__unresolved__', 'cwax_banner_store_config_v2_' . self::WEBSITE_ID, 30]], $this->saved);
     }
 
     public function testNoTokenMeansNoRequest(): void
@@ -100,9 +100,9 @@ class StoreConfigProviderTest extends TestCase
         $this->assertSame([], $this->requested);
     }
 
-    public function testACacheEntryFromBefore1_2_0IsRefetched(): void
+    public function testAnUnreadableCacheEntryIsRefetched(): void
     {
-        // 1.1.x cached the bare consent mode string.
+        // A bare mode string (the 1.1.x format) is not the JSON form.
         $provider = $this->provider(200, '{"consentMode":"wait_for_consent","customerIdentity":true}', 'secret-token', 'capture_immediately');
 
         $this->assertSame(StoreConfigProviderInterface::CONSENT_MODE_WAIT_FOR_CONSENT, $provider->getConsentMode(1));
