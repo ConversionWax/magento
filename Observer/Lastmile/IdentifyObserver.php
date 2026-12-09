@@ -34,7 +34,9 @@ class IdentifyObserver implements ObserverInterface
                 return;
             }
             $email = method_exists($customer, 'getEmail') ? (string) $customer->getEmail() : '';
-            $this->identifyRecorder->identifyCustomer($customerId, $email);
+            $firstName = method_exists($customer, 'getFirstname') ? (string) $customer->getFirstname() : '';
+            $lastName = method_exists($customer, 'getLastname') ? (string) $customer->getLastname() : '';
+            $this->identifyRecorder->identifyCustomer($customerId, $email, $firstName, $lastName);
         } catch (\Throwable $exception) {
             // Analytics must never stop login or registration.
             $this->logger->error('ConversionWax Last Mile could not build an identify event.', [

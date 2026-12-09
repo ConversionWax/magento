@@ -88,6 +88,11 @@ class PurchaseObserver implements ObserverInterface
                 : null,
             'emailHash' => $this->emailHasher->hash($email),
         ];
+        // Registered customers only; EventQueue sends the profile only when customer identity is on.
+        $profile = $this->profile($order, $email);
+        if ($profile !== []) {
+            $attributes['profile'] = $profile;
+        }
         $amounts = [
             'grossAmount' => $this->amount($order->getGrandTotal()),
             'subtotalAmount' => $this->amount($order->getSubtotal()),
@@ -124,6 +129,26 @@ class PurchaseObserver implements ObserverInterface
         }
 
         $this->eventQueue->enqueue('purchase', $attributes);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function profile(object $order, string $email): array
+    {
+        if ($order->getCustomerId() === null || (string) $order->getCustomerId() === '') {
+            return [];
+        }
+        $profile = [
+            'email' => $email,
+            'firstName' => method_exists($order, 'getCustomerFirstname') ? (string) $order->getCustomerFirstname() : '',
+            'lastName' => method_exists($order, 'getCustomerLastname') ? (string) $order->getCustomerLastname() : '',
+        ];
+
+        return array_filter(
+            array_map('trim', $profile),
+            static fn (string $value): bool => $value !== ''
+        );
     }
 
     /**

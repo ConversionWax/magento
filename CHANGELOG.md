@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0 (unreleased)
+
+- New: signed-in customer name and email on `identify` and `purchase`, only when the website turned on
+  "Show customer names and emails" in ConversionWax. The module reads `customerIdentity` from
+  `GET /v1/integrations/config` (same call and 5 minute cache as the consent mode; missing means off).
+  When on, `identify` from login and registration, and `purchase` of a registered customer's order, add
+  an optional `profile` with `email`, `firstName` and `lastName` (empty values omitted). `emailHash` is
+  sent as before. Guest checkout email, newsletter and quote email identifies never send a profile, and
+  guest orders send none. With the switch off nothing changes on the wire. Neither the profile nor the
+  email is written to a log.
+- Upgrade: `composer require conversionwax/module-connector:^1.2`, then `bin/magento setup:upgrade`,
+  `bin/magento setup:di:compile` in production mode (EventQueue has a new constructor argument), and
+  `bin/magento cache:flush`. No database change. Needs a collector that answers `customerIdentity`; an
+  older one reads as off.
+
 ## 1.1.1 (2026-12-08)
 
 - New: the `purchase` event carries `netSalesAmount`, the order subtotal minus its discount, before tax

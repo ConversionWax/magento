@@ -6,6 +6,7 @@ namespace ConversionWax\Connector\Test\Unit\Model\Lastmile;
 
 use ConversionWax\Connector\Api\ConsentResolverInterface;
 use ConversionWax\Connector\Api\Data\ConsentDecisionInterface;
+use ConversionWax\Connector\Api\StoreConfigProviderInterface;
 use ConversionWax\Connector\Model\Config;
 use ConversionWax\Connector\Model\Consent\ConsentDecision;
 use ConversionWax\Connector\Model\Lastmile\EventQueue;
@@ -45,7 +46,8 @@ class EventQueueTest extends TestCase
             $consent,
             $this->createStub(RequestInterface::class),
             $this->createStub(LoggerInterface::class),
-            $this->storeUrl()
+            $this->storeUrl(),
+            $this->identity(false)
         );
     }
 
@@ -106,7 +108,8 @@ class EventQueueTest extends TestCase
         string $path,
         array $attributes = [],
         ?RequestInterface $request = null,
-        string $basePath = ''
+        string $basePath = '',
+        bool $customerIdentity = false
     ): array {
         $config = $this->createStub(Config::class);
         $config->method('isConfigured')->willReturn(true);
@@ -149,7 +152,8 @@ class EventQueueTest extends TestCase
             $consent,
             $request,
             $this->createStub(LoggerInterface::class),
-            $this->storeUrl($basePath)
+            $this->storeUrl($basePath),
+            $this->identity($customerIdentity)
         ))->enqueue('add_to_cart', $attributes);
 
         return $message['payload']['events'][0];
@@ -365,8 +369,70 @@ class EventQueueTest extends TestCase
             $consent,
             $request,
             $this->createStub(LoggerInterface::class),
-            $this->storeUrl()
+            $this->storeUrl(),
+            $this->identity(false)
         );
+    }
+
+    private function identity(bool $enabled): StoreConfigProviderInterface
+    {
+        $provider = $this->createStub(StoreConfigProviderInterface::class);
+        $provider->method('isCustomerIdentityEnabled')->willReturn($enabled);
+        return $provider;
+    }
+
+    public function testProfileIsSentWhenCustomerIdentityIsOn(): void
+    {
+        $event = $this->published(
+            '/customer/account',
+            ['customerId' => '7', 'emailHash' => 'h', 'profile' => [
+                'email' => 'a@example.com', 'firstName' => 'Ann', 'lastName' => 'Lee',
+            ]],
+            null,
+            '',
+            true
+        );
+
+        $this->assertSame(
+            ['email' => 'a@example.com', 'firstName' => 'Ann', 'lastName' => 'Lee'],
+            $event['profile']
+        );
+        $this->assertSame('h', $event['emailHash']);
+    }
+
+    public function testProfileIsDroppedWhenCustomerIdentityIsOff(): void
+    {
+        $event = $this->published(
+            '/customer/account',
+            ['customerId' => '7', 'emailHash' => 'h', 'profile' => ['email' => 'a@example.com', 'firstName' => 'Ann']]
+        );
+
+        $this->assertArrayNotHasKey('profile', $event);
+        $this->assertStringNotContainsString('a@example.com', json_encode($event, JSON_THROW_ON_ERROR));
+        $this->assertSame('h', $event['emailHash']);
+    }
+
+    public function testEmptyProfileFieldsAndUnknownKeysAreOmitted(): void
+    {
+        $event = $this->published(
+            '/customer/account',
+            ['customerId' => '7', 'profile' => [
+                'email' => 'a@example.com', 'firstName' => '  ', 'lastName' => '', 'phone' => '555', 'x' => 3,
+            ]],
+            null,
+            '',
+            true
+        );
+        $this->assertSame(['email' => 'a@example.com'], $event['profile']);
+
+        $none = $this->published(
+            '/customer/account',
+            ['customerId' => '7', 'profile' => ['email' => '', 'firstName' => null]],
+            null,
+            '',
+            true
+        );
+        $this->assertArrayNotHasKey('profile', $none);
     }
 
     private function storeUrl(string $basePath = ''): StoreUrl

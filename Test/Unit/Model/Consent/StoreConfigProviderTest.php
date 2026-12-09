@@ -47,7 +47,7 @@ class StoreConfigProviderTest extends TestCase
         $this->assertSame('Bearer secret-token', $this->headers['Authorization'] ?? null);
         $this->assertSame(
             [[
-                StoreConfigProviderInterface::CONSENT_MODE_WAIT_FOR_CONSENT,
+                '{"consentMode":"wait_for_consent","customerIdentity":false}',
                 'cwax_banner_consent_mode_' . self::WEBSITE_ID,
                 300,
             ]],
@@ -88,10 +88,63 @@ class StoreConfigProviderTest extends TestCase
 
     public function testACachedModeIsUsedWithoutARequest(): void
     {
-        $provider = $this->provider(200, '', 'secret-token', 'capture_immediately');
+        $provider = $this->provider(
+            200,
+            '',
+            'secret-token',
+            '{"consentMode":"capture_immediately","customerIdentity":true}'
+        );
 
         $this->assertSame(StoreConfigProviderInterface::CONSENT_MODE_CAPTURE_IMMEDIATELY, $provider->getConsentMode(1));
+        $this->assertTrue($provider->isCustomerIdentityEnabled(1));
         $this->assertSame([], $this->requested);
+    }
+
+    public function testACacheEntryFromBefore1_2_0IsRefetched(): void
+    {
+        // 1.1.x cached the bare consent mode string.
+        $provider = $this->provider(200, '{"consentMode":"wait_for_consent","customerIdentity":true}', 'secret-token', 'capture_immediately');
+
+        $this->assertSame(StoreConfigProviderInterface::CONSENT_MODE_WAIT_FOR_CONSENT, $provider->getConsentMode(1));
+        $this->assertTrue($provider->isCustomerIdentityEnabled(1));
+        $this->assertCount(1, $this->requested);
+    }
+
+    public function testCustomerIdentityIsTrueOnlyWhenTheConfigSaysBooleanTrue(): void
+    {
+        $this->assertTrue(
+            $this->provider(200, '{"consentMode":"capture_immediately","customerIdentity":true}')
+                ->isCustomerIdentityEnabled(1)
+        );
+        $this->assertFalse(
+            $this->provider(200, '{"consentMode":"capture_immediately","customerIdentity":false}')
+                ->isCustomerIdentityEnabled(1)
+        );
+        // An older collector sends no field: off.
+        $this->assertFalse(
+            $this->provider(200, '{"consentMode":"capture_immediately"}')->isCustomerIdentityEnabled(1)
+        );
+        $this->assertFalse(
+            $this->provider(200, '{"consentMode":"capture_immediately","customerIdentity":"true"}')
+                ->isCustomerIdentityEnabled(1)
+        );
+    }
+
+    public function testUnresolvedConfigMeansCustomerIdentityIsOff(): void
+    {
+        $this->assertFalse($this->provider(401, '')->isCustomerIdentityEnabled(1));
+        $this->assertFalse($this->provider(200, '', 'secret-token', '__unresolved__')->isCustomerIdentityEnabled(1));
+        $this->assertFalse($this->provider(200, '{"consentMode":"capture_immediately","customerIdentity":true}', '')
+            ->isCustomerIdentityEnabled(1));
+    }
+
+    public function testOneRequestServesBothAnswers(): void
+    {
+        $provider = $this->provider(200, '{"consentMode":"capture_immediately","customerIdentity":true}');
+        $provider->getConsentMode(1);
+        $provider->isCustomerIdentityEnabled(1);
+
+        $this->assertCount(1, $this->requested);
     }
 
     private function provider(

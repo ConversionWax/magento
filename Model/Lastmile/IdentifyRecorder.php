@@ -40,9 +40,17 @@ class IdentifyRecorder
     /**
      * Login and registration: the customer is known.
      */
-    public function identifyCustomer(string $customerId, ?string $email): void
-    {
-        $this->record($customerId, $email, false);
+    public function identifyCustomer(
+        string $customerId,
+        ?string $email,
+        ?string $firstName = null,
+        ?string $lastName = null
+    ): void {
+        $this->record($customerId, $email, false, [
+            'email' => $email,
+            'firstName' => $firstName,
+            'lastName' => $lastName,
+        ]);
     }
 
     /**
@@ -54,10 +62,12 @@ class IdentifyRecorder
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             return;
         }
-        $this->record($customerId, $email, true);
+        // Email-only identities never carry a profile.
+        $this->record($customerId, $email, true, []);
     }
 
-    private function record(?string $customerId, ?string $email, bool $oncePerSession): void
+    /** @param array<string, string|null> $profile EventQueue sends it only when customer identity is on */
+    private function record(?string $customerId, ?string $email, bool $oncePerSession, array $profile): void
     {
         try {
             $customerId = trim((string) $customerId);
@@ -75,10 +85,18 @@ class IdentifyRecorder
                 return;
             }
 
-            $queued = $this->eventQueue->enqueue('identify', array_filter([
+            $attributes = array_filter([
                 'customerId' => $customerId,
                 'emailHash' => $emailHash,
-            ], static fn (?string $value): bool => $value !== null && $value !== ''));
+            ], static fn (?string $value): bool => $value !== null && $value !== '');
+            $profile = array_filter(
+                array_map(static fn (?string $value): string => trim((string) $value), $profile),
+                static fn (string $value): bool => $value !== ''
+            );
+            if ($profile !== []) {
+                $attributes['profile'] = $profile;
+            }
+            $queued = $this->eventQueue->enqueue('identify', $attributes);
             if ($queued) {
                 $this->rememberSessionKey($key);
             }

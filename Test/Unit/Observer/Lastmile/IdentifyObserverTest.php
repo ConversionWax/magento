@@ -21,9 +21,37 @@ class IdentifyObserverTest extends TestCase
         $queue = $this->createMock(EventQueue::class);
         $queue->expects($this->once())
             ->method('enqueue')
-            ->with('identify', ['customerId' => '7', 'emailHash' => 'hash']);
+            ->with('identify', ['customerId' => '7', 'emailHash' => 'hash', 'profile' => ['email' => 'shopper@example.com']]);
 
         $this->observer($queue)->execute($this->event('7'));
+    }
+
+    public function testSignInPassesTheNameAndEmailAsAProfile(): void
+    {
+        $queue = $this->createMock(EventQueue::class);
+        $queue->expects($this->once())
+            ->method('enqueue')
+            ->with('identify', [
+                'customerId' => '7',
+                'emailHash' => 'hash',
+                'profile' => ['email' => 'shopper@example.com', 'firstName' => 'Sam', 'lastName' => 'Shopper'],
+            ]);
+
+        $this->observer($queue)->execute($this->event('7', 'Sam', 'Shopper'));
+    }
+
+    public function testAnEmptyNameIsLeftOutOfTheProfile(): void
+    {
+        $queue = $this->createMock(EventQueue::class);
+        $queue->expects($this->once())
+            ->method('enqueue')
+            ->with('identify', [
+                'customerId' => '7',
+                'emailHash' => 'hash',
+                'profile' => ['email' => 'shopper@example.com', 'firstName' => 'Sam'],
+            ]);
+
+        $this->observer($queue)->execute($this->event('7', 'Sam', ''));
     }
 
     public function testRegistrationThenAutoLoginSendsOneIdentify(): void
@@ -71,11 +99,24 @@ class IdentifyObserverTest extends TestCase
         return new IdentifyObserver($recorder, $this->createMock(LoggerInterface::class));
     }
 
-    private function event(string $customerId): Observer
+    private function event(string $customerId, string $first = '', string $last = ''): Observer
     {
-        $customer = new class ($customerId) {
-            public function __construct(private readonly string $id)
+        $customer = new class ($customerId, $first, $last) {
+            public function __construct(
+                private readonly string $id,
+                private readonly string $first,
+                private readonly string $last
+            ) {
+            }
+
+            public function getFirstname(): string
             {
+                return $this->first;
+            }
+
+            public function getLastname(): string
+            {
+                return $this->last;
             }
 
             public function getId(): string

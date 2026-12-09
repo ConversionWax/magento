@@ -328,6 +328,47 @@ class PurchaseObserverTest extends TestCase
         return $captured;
     }
 
+    public function testARegisteredCustomersOrderCarriesTheProfile(): void
+    {
+        $captured = $this->runObserver($this->customerOrder(7, 'Ann@Example.com', 'Ann', 'Lee'));
+
+        $this->assertSame(
+            ['email' => 'Ann@Example.com', 'firstName' => 'Ann', 'lastName' => 'Lee'],
+            $captured['profile']
+        );
+        $this->assertSame('hash', $captured['emailHash']);
+        $this->assertSame('7', $captured['customerId']);
+    }
+
+    public function testAProfileOmitsEmptyFields(): void
+    {
+        $captured = $this->runObserver($this->customerOrder(7, 'ann@example.com', null, ' '));
+
+        $this->assertSame(['email' => 'ann@example.com'], $captured['profile']);
+    }
+
+    public function testAGuestOrderCarriesNoProfile(): void
+    {
+        $captured = $this->runObserver($this->customerOrder(null, 'guest@example.com', 'Gus', 'Guest'));
+
+        $this->assertArrayNotHasKey('profile', $captured);
+        $this->assertSame('hash', $captured['emailHash']);
+    }
+
+    private function customerOrder(?int $customerId, string $email, ?string $first, ?string $last): object
+    {
+        $order = $this->createMock(OrderInterface::class);
+        $order->method('getIncrementId')->willReturn('000000044');
+        $order->method('getGrandTotal')->willReturn(20.0);
+        $order->method('getOrderCurrencyCode')->willReturn('usd');
+        $order->method('getCustomerId')->willReturn($customerId);
+        $order->method('getCustomerEmail')->willReturn($email);
+        $order->method('getCustomerFirstname')->willReturn($first);
+        $order->method('getCustomerLastname')->willReturn($last);
+
+        return $order;
+    }
+
     /** CWTASKS-101: placeOrder or a payment callback without headers uses the ids stored on the quote. */
     public function testTheQuoteIdentityIsAdoptedBeforeThePurchaseIsQueued(): void
     {

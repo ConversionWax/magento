@@ -20,7 +20,7 @@ class StoreConfigProvider implements StoreConfigProviderInterface
     private const REQUEST_TIMEOUT_SECONDS = 3;
     private const CONFIG_PATH = '/v1/integrations/config';
 
-    /** @var array<string, string|null> in-process memo keyed by web property id */
+    /** @var array<string, array{consentMode: string, customerIdentity: bool}|null> in-process memo keyed by web property id */
     private array $memo = [];
 
     public function __construct(
@@ -34,17 +34,29 @@ class StoreConfigProvider implements StoreConfigProviderInterface
 
     public function getConsentMode(int $storeId): ?string
     {
+        return $this->resolve($storeId)['consentMode'] ?? null;
+    }
+
+    public function isCustomerIdentityEnabled(int $storeId): bool
+    {
+        return ($this->resolve($storeId)['customerIdentity'] ?? false) === true;
+    }
+
+    /** @return array{consentMode: string, customerIdentity: bool}|null */
+    private function resolve(int $storeId): ?array
+    {
         try {
             return $this->fetch($storeId);
         } catch (\Throwable $exception) {
-            $this->logger->warning('ConversionWax Last Mile could not resolve store consent mode.', [
+            $this->logger->warning('ConversionWax Last Mile could not resolve the store config.', [
                 'exception' => $exception,
             ]);
             return null;
         }
     }
 
-    private function fetch(int $storeId): ?string
+    /** @return array{consentMode: string, customerIdentity: bool}|null */
+    private function fetch(int $storeId): ?array
     {
         $webPropertyId = $this->config->getWebPropertyId($storeId);
         if (!$this->isUuid($webPropertyId)) {
@@ -57,25 +69,57 @@ class StoreConfigProvider implements StoreConfigProviderInterface
 
         $cacheKey = self::CACHE_KEY_PREFIX . $webPropertyId;
         $cached = $this->cache->load($cacheKey);
-        if ($cached !== false) {
-            $mode = $cached === self::UNRESOLVED_SENTINEL ? null : $cached;
-            $this->memo[$webPropertyId] = $mode;
-            return $mode;
+        if ($cached === self::UNRESOLVED_SENTINEL) {
+            $this->memo[$webPropertyId] = null;
+            return null;
+        }
+        // A cache entry from 1.1.x is the bare consent mode string; it does not decode to the
+        // array form, so it is refetched.
+        $decoded = is_string($cached) ? $this->decodeCached($cached) : null;
+        if ($decoded !== null) {
+            $this->memo[$webPropertyId] = $decoded;
+            return $decoded;
         }
 
-        $mode = $this->fetchFromCollector($storeId);
+        $config = $this->fetchFromCollector($storeId);
         $this->cache->save(
-            $mode ?? self::UNRESOLVED_SENTINEL,
+            $config !== null ? (string) json_encode($config) : self::UNRESOLVED_SENTINEL,
             $cacheKey,
             [ConsentConfigCacheType::CACHE_TAG],
-            $mode !== null ? self::SUCCESS_CACHE_LIFETIME : self::NEGATIVE_CACHE_LIFETIME
+            $config !== null ? self::SUCCESS_CACHE_LIFETIME : self::NEGATIVE_CACHE_LIFETIME
         );
-        $this->memo[$webPropertyId] = $mode;
+        $this->memo[$webPropertyId] = $config;
 
-        return $mode;
+        return $config;
     }
 
-    private function fetchFromCollector(int $storeId): ?string
+    /** @return array{consentMode: string, customerIdentity: bool}|null */
+    private function decodeCached(string $cached): ?array
+    {
+        $data = json_decode($cached, true);
+
+        return is_array($data) ? $this->normalize($data) : null;
+    }
+
+    /**
+     * @param array<mixed> $body
+     * @return array{consentMode: string, customerIdentity: bool}|null
+     */
+    private function normalize(array $body): ?array
+    {
+        $mode = $body['consentMode'] ?? null;
+        if (!in_array($mode, [
+            StoreConfigProviderInterface::CONSENT_MODE_CAPTURE_IMMEDIATELY,
+            StoreConfigProviderInterface::CONSENT_MODE_WAIT_FOR_CONSENT,
+        ], true)) {
+            return null;
+        }
+
+        return ['consentMode' => $mode, 'customerIdentity' => ($body['customerIdentity'] ?? false) === true];
+    }
+
+    /** @return array{consentMode: string, customerIdentity: bool}|null */
+    private function fetchFromCollector(int $storeId): ?array
     {
         $token = $this->config->getApiToken($storeId);
         if ($token === '') {
@@ -105,12 +149,8 @@ class StoreConfigProvider implements StoreConfigProviderInterface
         } catch (\Throwable) {
             return null;
         }
-        $mode = is_array($body) ? ($body['consentMode'] ?? null) : null;
 
-        return in_array($mode, [
-            StoreConfigProviderInterface::CONSENT_MODE_CAPTURE_IMMEDIATELY,
-            StoreConfigProviderInterface::CONSENT_MODE_WAIT_FOR_CONSENT,
-        ], true) ? $mode : null;
+        return is_array($body) ? $this->normalize($body) : null;
     }
 
     private function isUuid(string $value): bool
