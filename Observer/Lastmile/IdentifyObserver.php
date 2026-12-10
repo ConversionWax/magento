@@ -26,16 +26,16 @@ class IdentifyObserver implements ObserverInterface
     {
         try {
             $customer = $observer->getEvent()->getCustomer();
-            if (!is_object($customer) || !method_exists($customer, 'getId')) {
+            if (!is_object($customer)) {
                 return;
             }
-            $customerId = (string) $customer->getId();
+            $customerId = $this->read($customer, 'getId');
             if ($customerId === '') {
                 return;
             }
-            $email = method_exists($customer, 'getEmail') ? (string) $customer->getEmail() : '';
-            $firstName = method_exists($customer, 'getFirstname') ? (string) $customer->getFirstname() : '';
-            $lastName = method_exists($customer, 'getLastname') ? (string) $customer->getLastname() : '';
+            $email = $this->read($customer, 'getEmail');
+            $firstName = $this->read($customer, 'getFirstname');
+            $lastName = $this->read($customer, 'getLastname');
             $this->identifyRecorder->identifyCustomer($customerId, $email, $firstName, $lastName);
         } catch (\Throwable $exception) {
             // Analytics must never stop login or registration.
@@ -43,5 +43,19 @@ class IdentifyObserver implements ObserverInterface
                 'exception' => $exception,
             ]);
         }
+    }
+
+    /**
+     * Magento's customer model answers getEmail, getFirstname and getLastname through DataObject::__call,
+     * so method_exists() is false for them; is_callable() sees the magic getters.
+     */
+    private function read(object $customer, string $getter): string
+    {
+        if (!is_callable([$customer, $getter])) {
+            return '';
+        }
+        $value = $customer->{$getter}();
+
+        return is_scalar($value) ? trim((string) $value) : '';
     }
 }

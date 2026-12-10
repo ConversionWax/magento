@@ -16,7 +16,7 @@ use Psr\Log\LoggerInterface;
 
 class EventQueue
 {
-    public const SDK_VERSION = 'magento-1.2.0';
+    public const SDK_VERSION = 'magento-1.2.1';
     private bool $sessionStartQueued = false;
     private ?ConsentDecisionInterface $consentDecision = null;
 

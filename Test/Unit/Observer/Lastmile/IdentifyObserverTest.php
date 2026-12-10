@@ -9,6 +9,7 @@ use ConversionWax\Connector\Model\Lastmile\EventQueue;
 use ConversionWax\Connector\Model\Lastmile\IdentifyRecorder;
 use ConversionWax\Connector\Observer\Lastmile\IdentifyObserver;
 use Magento\Checkout\Model\Session as CheckoutSession;
+use Magento\Framework\DataObject;
 use Magento\Framework\Event;
 use Magento\Framework\Event\Observer;
 use PHPUnit\Framework\TestCase;
@@ -52,6 +53,28 @@ class IdentifyObserverTest extends TestCase
             ]);
 
         $this->observer($queue)->execute($this->event('7', 'Sam', ''));
+    }
+
+    public function testSignInReadsMagicGettersOfTheCustomerModel(): void
+    {
+        // customer_login passes Magento\Customer\Model\Customer, whose email and name getters are
+        // magic (__call on DataObject), so method_exists() is false for them.
+        $queue = $this->createMock(EventQueue::class);
+        $queue->expects($this->once())
+            ->method('enqueue')
+            ->with('identify', [
+                'customerId' => '7',
+                'emailHash' => 'hash',
+                'profile' => ['email' => 'shopper@example.com', 'firstName' => 'Sam', 'lastName' => 'Shopper'],
+            ]);
+        $customer = new DataObject([
+            'id' => '7',
+            'email' => 'shopper@example.com',
+            'firstname' => 'Sam',
+            'lastname' => 'Shopper',
+        ]);
+
+        $this->observer($queue)->execute(new Observer(['event' => new Event(['customer' => $customer])]));
     }
 
     public function testRegistrationThenAutoLoginSendsOneIdentify(): void

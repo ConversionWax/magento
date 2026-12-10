@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.1 (2026-12-10)
+
+- Fix: sign-in and registration now send the customer's email hash, and the name and email when the website
+  turned on "Show customer names and emails". Magento passes its customer model to `customer_login`, and that
+  model answers `getEmail`, `getFirstname` and `getLastname` through magic getters, which the observer did not
+  see, so sign-in identify events carried only the customer ID. Events now report `magento-1.2.1`.
+- Upgrade: `composer require conversionwax/module-connector:^1.2.1`, then `bin/magento setup:upgrade`,
+  `bin/magento setup:di:compile` in production mode, and `bin/magento cache:flush`. No database change.
+
 ## 1.2.0 (2026-12-10)
 
 - New: signed-in customer name and email on `identify` and `purchase`, only when the website turned on

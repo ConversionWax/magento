@@ -3,7 +3,7 @@
   "description": "ConversionWax for Magento 2: personalized content widget and commerce event tracking",
   "type": "magento2-module",
   "license": "proprietary",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "require": {
     "php": "^8.1",
     "ext-curl": "*",
