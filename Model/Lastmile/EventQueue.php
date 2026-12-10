@@ -6,6 +6,7 @@ namespace ConversionWax\Connector\Model\Lastmile;
 
 use ConversionWax\Connector\Api\ConsentResolverInterface;
 use ConversionWax\Connector\Api\Data\ConsentDecisionInterface;
+use ConversionWax\Connector\Api\StoreConfigProviderInterface;
 use ConversionWax\Connector\Model\Config;
 use ConversionWax\Connector\Model\Queue\MessagePublisher;
 use Magento\Framework\App\Request\Http as HttpRequest;
@@ -15,7 +16,7 @@ use Psr\Log\LoggerInterface;
 
 class EventQueue
 {
-    public const SDK_VERSION = 'magento-1.1.0';
+    public const SDK_VERSION = 'magento-1.2.0';
     private bool $sessionStartQueued = false;
     private ?ConsentDecisionInterface $consentDecision = null;
 
@@ -27,7 +28,8 @@ class EventQueue
         private readonly ConsentResolverInterface $consentResolver,
         private readonly RequestInterface $request,
         private readonly LoggerInterface $logger,
-        private readonly StoreUrl $storeUrl
+        private readonly StoreUrl $storeUrl,
+        private readonly StoreConfigProviderInterface $storeConfigProvider
     ) {
     }
 
@@ -108,6 +110,9 @@ class EventQueue
             // CWTASKS-128: product lines and coupon codes of a purchase (lists, never empty).
             'lineItems' => $attributes['lineItems'] ?? null,
             'discountCodes' => $attributes['discountCodes'] ?? null,
+            // Customer name and email: only when the website turned on customer identity. The
+            // emailHash above is sent either way.
+            'profile' => $this->profile($attributes['profile'] ?? null, $storeId),
         ], static fn (mixed $value): bool => $value !== null && $value !== '' && $value !== []);
 
         $isNew = $context['isNew'] && !$this->sessionStartQueued;
@@ -159,6 +164,26 @@ class EventQueue
         ]);
 
         return true;
+    }
+
+    /**
+     * @return array{email?: string, firstName?: string, lastName?: string}|null null when customer
+     *     identity is off or no field has a value
+     */
+    private function profile(mixed $profile, int $storeId): ?array
+    {
+        if (!is_array($profile) || !$this->storeConfigProvider->isCustomerIdentityEnabled($storeId)) {
+            return null;
+        }
+        $clean = [];
+        foreach (['email', 'firstName', 'lastName'] as $field) {
+            $value = $profile[$field] ?? null;
+            if (is_string($value) && trim($value) !== '') {
+                $clean[$field] = trim($value);
+            }
+        }
+
+        return $clean === [] ? null : $clean;
     }
 
     /**

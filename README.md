@@ -41,13 +41,31 @@ not a replay buffer.
 | `sales_quote_product_add_after` | `add_to_cart` | SKU, including REST and GraphQL quote mutation |
 | Checkout page render (after the controller) | `checkout_start` | path |
 | First address of a headless checkout (GraphQL or REST, see "Headless storefronts") | `checkout_start` | once per quote |
-| `checkout_submit_all_after` | `purchase` | increment ID, grand total, currency, customer, first SKU |
-| `customer_login` (storefront login, GraphQL `generateCustomerToken`, REST customer token) | `identify` | customer ID, SHA-256 email hash |
-| `customer_register_success` | `identify` | customer ID, SHA-256 email hash |
+| `checkout_submit_all_after` | `purchase` | increment ID, grand total, currency, customer, first SKU (and `profile` of a registered customer when customer identity is on) |
+| `customer_login` (storefront login, GraphQL `generateCustomerToken`, REST customer token) | `identify` | customer ID, SHA-256 email hash (and `profile` when customer identity is on) |
+| `customer_register_success` | `identify` | customer ID, SHA-256 email hash (and `profile` when customer identity is on) |
 | `sales_order_creditmemo_refund`, then the first save of that credit memo | `refund` | increment ID, credit memo ID, `refundAmount`, `netSalesAmount`, currency |
 | `order_cancel_after` | `cancel` | increment ID, `cancelledAt`, `netSalesAmount`, currency |
 
-Raw email addresses and visitor IP addresses are not sent by Magento.
+Raw email addresses and visitor IP addresses are not sent by Magento, except for the customer profile
+described in "Customer names and emails" below, which is off by default.
+
+### Customer names and emails
+
+When the website turns on "Show customer names and emails" in ConversionWax, the collector's
+`GET /v1/integrations/config` answer carries `customerIdentity: true` (cached for 5 minutes with the
+consent mode; a missing field means off). Then, and only then, these events add an optional `profile`
+object with the signed-in customer's `email`, `firstName` and `lastName` (empty values are left out):
+
+- `identify` from `customer_login` and `customer_register_success`: first and last name and email of the
+  customer.
+- `purchase` of an order that has a customer ID (a registered customer): the order's `customer_email`,
+  `customer_firstname` and `customer_lastname`. Guest orders send no profile.
+
+`emailHash` is sent as before. Guest checkout email, newsletter and quote email identifies never send a
+profile. With the switch off the events are byte for byte those of 1.1.1. The profile is never written
+to the Magento log: queue and failure logs name only the event ID, attempt and reason. The consent rules
+are unchanged: no consent, no event.
 
 ### Refunds and cancels
 

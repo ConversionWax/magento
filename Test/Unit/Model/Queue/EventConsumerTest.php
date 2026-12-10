@@ -113,4 +113,53 @@ class EventConsumerTest extends TestCase
 
         $consumer->process($this->message());
     }
+
+    public function testNoLogLineCarriesTheCustomerProfile(): void
+    {
+        $config = $this->createStub(Config::class);
+        $config->method('isConfigured')->willReturn(true);
+        $config->method('getEventsUrl')->willReturn('https://collect.test/v1/integrations/events');
+        $config->method('getApiToken')->willReturn('token');
+        $curl = $this->createStub(Curl::class);
+        $curl->method('getStatus')->willReturn(400);
+        $curls = $this->createStub(CurlFactory::class);
+        $curls->method('create')->willReturn($curl);
+        $logged = [];
+        $logger = $this->createStub(LoggerInterface::class);
+        foreach (['warning', 'error', 'info', 'debug'] as $level) {
+            $logger->method($level)->willReturnCallback(
+                static function (string|\Stringable $message, array $context = []) use (&$logged): void {
+                    $logged[] = $message . json_encode($context);
+                }
+            );
+        }
+
+        (new EventConsumer(
+            $config,
+            $this->createStub(MessagePublisher::class),
+            $curls,
+            $logger,
+            new StoreUrl(
+                $this->createStub(StoreManagerInterface::class),
+                $this->createStub(\Magento\Framework\App\RequestInterface::class)
+            )
+        ))->process((string) json_encode([
+            'version' => 1,
+            'attempt' => 0,
+            'storeViewId' => 1,
+            'eventId' => 'e1',
+            'payload' => ['events' => [[
+                'eventId' => 'e1',
+                'type' => 'identify',
+                'profile' => ['email' => 'ann@example.com', 'firstName' => 'Ann', 'lastName' => 'Lee'],
+            ]]],
+        ]));
+
+        $this->assertNotEmpty($logged);
+        foreach ($logged as $line) {
+            $this->assertStringNotContainsString('ann@example.com', $line);
+            $this->assertStringNotContainsString('Ann', $line);
+            $this->assertStringNotContainsString('profile', $line);
+        }
+    }
 }

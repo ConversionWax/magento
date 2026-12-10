@@ -16,4 +16,11 @@ interface StoreConfigProviderInterface
      *     response missing/mismatching consentMode). Never throws.
      */
     public function getConsentMode(int $storeId): ?string;
+
+    /**
+     * Whether the website turned on customer identity (the collector's `customerIdentity`
+     * flag), so signed-in customer name and email may be sent. False when the flag is missing
+     * (older collector), not a boolean, or the config could not be resolved. Never throws.
+     */
+    public function isCustomerIdentityEnabled(int $storeId): bool;
 }

@@ -66,6 +66,45 @@ class IdentifyRecorderTest extends TestCase
         $this->recorder($queue)->identifyFromEmail(null, ' Guest@Example.com ');
     }
 
+    public function testAGuestEmailPathNeverSendsAProfile(): void
+    {
+        $queue = $this->createMock(EventQueue::class);
+        $queue->expects($this->once())
+            ->method('enqueue')
+            ->willReturnCallback(function (string $type, array $attributes): bool {
+                $this->assertArrayNotHasKey('profile', $attributes);
+                return true;
+            });
+
+        $this->recorder($queue)->identifyFromEmail('7', 'guest@example.com');
+    }
+
+    public function testACustomerIdentifyCarriesTheProfileAndTheHash(): void
+    {
+        $queue = $this->createMock(EventQueue::class);
+        $queue->expects($this->once())
+            ->method('enqueue')
+            ->with('identify', [
+                'customerId' => '7',
+                'emailHash' => hash('sha256', 'ann@example.com'),
+                'profile' => ['email' => 'ann@example.com', 'firstName' => 'Ann', 'lastName' => 'Lee'],
+            ])
+            ->willReturn(true);
+
+        $this->recorder($queue)->identifyCustomer('7', 'ann@example.com', 'Ann', 'Lee');
+    }
+
+    public function testACustomerIdentifyWithoutAnyProfileDataHasNoProfileKey(): void
+    {
+        $queue = $this->createMock(EventQueue::class);
+        $queue->expects($this->once())
+            ->method('enqueue')
+            ->with('identify', ['customerId' => '7'])
+            ->willReturn(true);
+
+        $this->recorder($queue)->identifyCustomer('7', '', null, '  ');
+    }
+
     public function testTheRawEmailNeverReachesTheQueue(): void
     {
         $queue = $this->createMock(EventQueue::class);
